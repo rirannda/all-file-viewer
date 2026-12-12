@@ -1,0 +1,56 @@
+156.0.8078.79
+Offline reload OK
+PASS wbmp 400x240
+PASS heic 400x240
+PASS heif 400x240
+PASS ts 400x240 seek 1.5
+PASS 3gp 400x240 seek 1.5
+PASS 3gpp 400x240 seek 1.5
+PASS aac loaded 2.112046
+PASS amr loaded 2
+PASS avif 400x240
+PASS bmp 400x240
+PASS csv rendered
+PASS dng 400x240
+PASS doc rendered
+PASS docx rendered
+PASS dxf preview
+PASS flac loaded 2
+PASS gif 400x240
+PASS glb preview
+PASS gpx preview
+PASS ico 128x77
+PASS imy loaded 2
+PASS jpe 400x240
+PASS jpeg 400x240
+PASS jpg 400x240
+PASS kif preview
+PASS m4a loaded 2
+PASS m4v 400x240 seek 1.5
+PASS mid preview
+PASS midi preview
+PASS mkv 400x240 seek 1.5
+PASS mov 400x240 seek 1.5
+PASS mp3 loaded 2
+PASS mp4 400x240 seek 1.5
+PASS mpeg 400x240 seek 1.5
+PASS mpg 400x240 seek 1.5
+PASS mxl preview
+PASS npz preview
+PASS odt rendered
+PASS oga loaded 2.016
+PASS ogg loaded 2.016
+PASS opus loaded 2.0065
+PASS pdf rendered
+PASS png 400x240
+PASS py rendered
+PASS rtttl loaded 2
+PASS svg 900x1150
+PASS svgz 900x1150
+PASS typ rendered
+PASS wav loaded 2
+PASS webm 400x240 seek 1.5
+PASS webp 400x240
+51 of 51 []
+avc-aac 400x240 seek 1.5 decoded audio bytes 10060
+mpeg2-mp2 400x240 seek 1.5 decoded audio bytes 34134

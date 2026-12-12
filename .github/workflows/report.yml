@@ -25,3 +25,23 @@ jobs:
           for outcome in ('pass','fail'):
               print('::notice::'+outcome+' '+' '.join(k+'='+v['detail'].replace('\n',' ')[:24] for k,v in d.items() if v['status']==outcome))
           PY
+      - name: Split errors from loading timeouts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('/tmp/results/ios-results/ios.json').read_text())['results']
+          for k in ('timeout','プレビュー'):
+              print('::notice::'+k+' '+' '.join(i for i,v in s.items() if v['detail'].startswith(k)))
+          PY
+      - name: Inspect actual seek positions from the initial Android 15 run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48992258294 --repo rirannda/all-file-viewer -n android-results -D /tmp/android
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('/tmp/android/android.log').read_text()
+          print('::notice::'+str(re.findall(r'QA (\w+) PASS 400x240 seek ([-0-9]+)',s)))
+          PY
