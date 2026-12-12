@@ -1,0 +1,5 @@
+<resources>
+    <string name="position">%1$s / %2$s</string>
+    <string name="detail">%1$s  ·  %2$s</string>
+    <string name="count">%1$d 件</string>
+</resources>

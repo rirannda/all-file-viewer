@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'io.github.rirannda.milfile'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.rirannda.milfile'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        if (System.getenv('MILFILE_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('MILFILE_KEYSTORE'))
+                storePassword System.getenv('MILFILE_STORE_PASSWORD')
+                keyAlias 'milfile'
+                keyPassword System.getenv('MILFILE_STORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingConfigs.findByName('release')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+    packaging.resources.excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF', 'META-INF/INDEX.LIST']
+    testOptions.unitTests.includeAndroidResources = true
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    implementation 'com.caverock:androidsvg-aar:1.4'
+    implementation 'org.commonmark:commonmark:0.24.0'
+    implementation 'org.apache.commons:commons-compress:1.28.0'
+    implementation 'org.tukaani:xz:1.10'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

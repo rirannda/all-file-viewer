@@ -1,0 +1,70 @@
+package io.github.rirannda.milfile;
+
+import java.util.Locale;
+
+enum Format {
+    IMAGE("画像", 0xff3868c1, "jpg jpeg jpe png gif bmp webp heic heif avif wbmp ico dng"),
+    SVG("ベクター画像", 0xff3868c1, "svg svgz"),
+    PDF("PDF", 0xffcc4b49, "pdf"),
+    AUDIO("音声", 0xff8054c5, "mp3 m4a aac flac wav ogg oga opus amr mid midi rtttl imy"),
+    VIDEO("動画", 0xff8054c5, "mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov"),
+    MARKDOWN("Markdown", 0xff2769b0, "md markdown mkd"),
+    HTML("HTML", 0xffbc591e, "html htm xhtml"),
+    TABLE("表", 0xff007b62, "csv tsv"),
+    OFFICE("文書・電子書籍", 0xff3367b8, "docx docm pptx pptm xlsx xlsm odt ods odp epub"),
+    ARCHIVE("アーカイブ", 0xffa96a12, "zip jar apk apks aab xapk war cbz 7z cb7 tar tgz gz gzip bz2 tbz2 xz txz"),
+    DATABASE("SQLite", 0xff007b62, "sqlite sqlite3 db db3"),
+    FONT("フォント", 0xff8154ba, "ttf otf ttc"),
+    TEXT("テキスト", 0xff326d89, "txt log text json jsonl ndjson xml xsd yaml yml toml ini cfg conf properties env sql " +
+            "css scss js jsx tsx mjs vue java kt kts go rs sh bash zsh py rb php c h cc cpp hpp cs swift dart " +
+            "lua r pl bat ps1 gradle diff patch tex rst srt vtt ass lrc vcf ics eml m3u m3u8 opml gpx kml"),
+    HEX("バイナリ", 0xff516071, "");
+
+    final String label;
+    final int color;
+    final String extensions;
+
+    Format(String label, int color, String extensions) {
+        this.label = label;
+        this.color = color;
+        this.extensions = extensions;
+    }
+
+    static String ext(String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot < name.lastIndexOf('/')) return "";
+        return name.substring(dot + 1).toLowerCase(Locale.ROOT);
+    }
+
+    static Format guess(String name, String mime) {
+        String ext = ext(name);
+        if (ext.equals("ts") && (mime.startsWith("text/") || mime.contains("typescript"))) return TEXT;
+        if (ext.matches("[a-z0-9]+")) {
+            for (Format type : values()) {
+                if ((" " + type.extensions + " ").contains(" " + ext + " ")) return type;
+            }
+        }
+        if (mime.equals("image/svg+xml")) return SVG;
+        if (mime.startsWith("image/")) return IMAGE;
+        if (mime.startsWith("video/")) return VIDEO;
+        if (mime.startsWith("audio/")) return AUDIO;
+        if (mime.equals("application/pdf")) return PDF;
+        if (mime.equals("application/zip")) return ARCHIVE;
+        if (mime.startsWith("text/") || mime.endsWith("json") || mime.endsWith("xml")) return TEXT;
+        return HEX;
+    }
+
+    static Format sniff(byte[] data, Format suggested) {
+        String head = new String(data, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (head.startsWith("%PDF-")) return PDF;
+        if (head.startsWith("SQLite format 3\0")) return DATABASE;
+        if (head.startsWith("PK\003\004") && suggested != OFFICE) return ARCHIVE;
+        if (head.startsWith("GIF8") || head.startsWith("\211PNG") || head.startsWith("\377\330\377")) return IMAGE;
+        if (suggested == HEX || suggested == VIDEO) {
+            if (head.startsWith("\377\376") || head.startsWith("\376\377")) return TEXT;
+            if (!head.isEmpty() && !head.matches("(?s).*[\\x00-\\x08\\x0e-\\x1f].*")
+                    && !new String(data, java.nio.charset.StandardCharsets.UTF_8).contains("\ufffd")) return TEXT;
+        }
+        return suggested;
+    }
+}
