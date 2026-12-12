@@ -143,6 +143,58 @@ export async function renderPages(ui,kind){
   input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
   await draw(1)
 }
+async function decodeMedia(ui,force=false){
+  const {file,ext,active,dispose,note}=ui
+  const video=['ts','mpeg','mpg'].includes(ext)
+  if(video)check(file,ext==='ts'?512:128)
+  note(video?'動画を再生できる形に変換中…':'ファイルを読み込み中…',true)
+  const worker=new Worker('media-worker.js',{type:'module'})
+  const label=ext.toUpperCase()
+  const unsupported=error(ext==='dng'?'この DNG の埋め込み画像または非圧縮のプレビューを読み取れません。':
+    video?label+' の映像・音声を変換できません。コーデックや暗号化の有無を確認してください。':
+    label+' のデータを読み取れません。ファイル形式やサイズを確認してください。')
+  let timer
+  try{
+    return await new Promise((resolve,reject)=>{
+      dispose(()=>resolve(null))
+      timer=setTimeout(()=>reject(error('変換がタイムアウトしました。短いファイルでお試しください。')),video?180000:45000)
+      worker.onerror=()=>reject(unsupported)
+      worker.onmessage=({data})=>{
+        if(!active())return
+        if(data.progress){note(data.progress,true);return}
+        if(data.error==='limit')reject(error(video?'再エンコードが必要な動画は128 MiBまでです。':'音声が変換上限を超えています。'))
+        else if(data.error)reject(unsupported)
+        else resolve(data)
+      }
+      worker.postMessage({file,ext,force})
+    })
+  }finally{clearTimeout(timer);worker.terminate()}
+}
+export async function showMedia(ui,kind){
+  const {el,ext,file,active,fail,dispose,display,guarded}=ui
+  const convert=['ts','mpeg','mpg','amr','rtttl','imy'].includes(ext)
+  async function open(force){
+    const data=convert?await decodeMedia(ui,force):{result:file}
+    if(!active()||!data)return
+    const m=el(kind.toLowerCase()),url=URL.createObjectURL(data.result)
+    function close(){
+      m.onerror=null
+      m.pause()
+      m.removeAttribute('src')
+      m.load()
+      URL.revokeObjectURL(url)
+    }
+    dispose(close)
+    m.onerror=guarded(async()=>{
+      close()
+      if(data.remuxed&&!force){await open(true);return}
+      fail(error('この環境で再生できない形式です。'))
+    })
+    m.controls=true;m.playsInline=true;m.src=url
+    display('media',m)
+  }
+  await open(false)
+}
 export async function showImage(ui){
   check(ui.file,96)
   let blob=ui.file
@@ -161,6 +213,20 @@ export async function showImage(ui){
     }
     check(blob,4)
     blob=new Blob([blob],{type:'image/svg+xml'})
+  }
+  if(['heic','heif','wbmp','dng'].includes(ui.ext)){
+    const data=await decodeMedia(ui)
+    if(!data||!ui.active())return
+    if(data.result instanceof Blob)blob=data.result
+    else{
+      const {width,height,data:pixels}=data.result
+      const canvas=ui.el('canvas')
+      canvas.width=width;canvas.height=height
+      canvas.setAttribute('aria-label',ui.file.name)
+      canvas.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0)
+      zoom(ui,canvas)
+      return
+    }
   }
   const img=new Image()
   const src=URL.createObjectURL(blob)

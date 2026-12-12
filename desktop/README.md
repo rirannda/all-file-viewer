@@ -5,7 +5,7 @@
 ## 構成
 
 - `ui/` が HTML・CSS・アイコン、`app.js` が選択画面と表示の切り替えを担当します。ファイル、アーカイブ内部の項目、サンプルのいずれも Web の File として扱います。表示を切り替える際に Worker、オブジェクト URL、イベントリスナーを解放します。
-- `build.mjs` は Android の Format.java から拡張子一覧を生成し、共通の表示処理を組み込みます。組み込み画像やドキュメントは固定の9件です。パッケージ検査時だけ DOC・ODT・GPX・MXL・KIF・NPZ・MID を追加してファイル選択のテストを行います。`dist/` は生成物です。
+- `build.mjs` は Android の Format.java から拡張子一覧を生成し、共通の表示処理を組み込みます。組み込み画像やドキュメントは固定の9件です。パッケージ検査時だけ DOC・ODT・GPX・MXL・KIF・NPZ と画像・動画・音声の全サンプルを追加してファイル選択のテストを行います。`dist/` は生成物です。
 - `renderers.js` から PDF.js、Office・Typst の変換 Worker、同一オリジンの図面・3D フレーム、libarchive.js、sql.js を利用します。CAD への入力は `frame.js` 経由で送ります。入力ファイルのパスを URL として参照しません。
 - `highlight.js` は Web Worker で言語別の構文色分けを行います。DOMPurify で span と class に絞り、文字列の一致を確認してから適用します。対応外の言語、26万文字を超えるソースや時間切れでは原文を表示します。拡張子と MIME の判定は `helpers.js` にあります。
 - `sw.js` は HTTPS で使用します。対象はビルド時のファイル一覧にあるアプリ資産です。「オフライン用に保存」で必要なものをまとめて取得できます。閲覧した文書はキャッシュの対象外です。iOS ではホーム画面から起動した後に保存し、機内モードで再起動して確かめます。空き容量不足などで OS がキャッシュを削除する場合があります。
@@ -34,9 +34,15 @@ Windows x64 または Linux x64 の各環境で `desktop/` から実行します
 python3 package.py --output ../artifacts
 ```
 
-Electron 43.9.2 の公式 ZIP をダウンロードし SHA-256 を照合します。既存の ZIP は `--electron-zip` で指定できます。アプリを組み立てて起動し、Python ハイライト、CSV、DXF、GLB、PDF、DOCX、DOC、ODT、Typst、GPX、MXL、KIF、NPZ、MID の14サンプルを順に開き、結果を検査してからアーカイブと SHA-256 を作ります。Windows 版は ZIP をすべて展開してください。Linux 版は GTK 3・NSS 等と非特権ユーザー名前空間が必要です。サンドボックスを無効化する起動オプションは使いません。
+Electron 43.9.2 の公式 ZIP をダウンロードし SHA-256 を照合します。既存の ZIP は `--electron-zip` で指定できます。アプリを組み立てて起動し、Python ハイライト、CSV、DXF、GLB、PDF、DOCX、DOC、ODT、Typst、GPX、MXL、KIF、NPZ とメディア38件の計51サンプルを順に開き、結果を検査してからアーカイブと SHA-256 を作ります。Windows 版は ZIP をすべて展開してください。Linux 版は GTK 3・NSS 等と非特権ユーザー名前空間が必要です。サンドボックスを無効化する起動オプションは使いません。
 
 ビルド後、リポジトリ直下で `python3 tools/check-special.py` を実行すると、Chromium のスマホ幅で43形式を開き、MIDI の出力信号、描画と操作、壊れたファイルのエラー表示を確認できます。Python Playwright と Chromium が必要です。環境変数 `CHROMIUM` で実行ファイルの場所を指定できます。
+
+## 画像・動画・音声の変換
+
+[media-worker.js](media-worker.js) はファイルごとに独立した Worker で動作します。WBMP と DNG は [bitmap.js](bitmap.js)、HEIF は libheif-js、TS のコンテナ変換は Mediabunny、再エンコードと AMR は FFmpeg の WebAssembly 版を使います。ファイルの切り替えやタイムアウト時は Worker を終了します。FFmpeg は仮想ファイルのみを読み、元ファイルのパスを受け取りません。[ringtone.js](ringtone.js) は基本的な着信音の音符列を PCM に変換します。
+
+ライセンスとソースの参照先は [media-notices.txt](media-notices.txt) と生成した licenses.txt にあります。FFmpeg の JavaScript と WASM、libheif-js のモジュールは dist の直下に単独でコピーし、サーバーもオフライン版も同じものを使用します。動画の変換上限は [ルートの README](../README.md) に記載しています。
 
 ## 対応範囲
 

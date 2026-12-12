@@ -32,7 +32,16 @@ for (const pkg of ['dompurify','marked','pdfjs-dist','sql.js','libarchive.js','c
   const path='node_modules/'+pkg+'/'
   notices+='\n\n'+pkg+' '+JSON.parse(await readFile(path+'package.json')).version+'\n'+await readFile(path+'LICENSE','utf8')
 }
+// Lazy-load standalone decoders only in the local media worker.
+await copy('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs','heif.mjs')
+for(const ext of ['js','wasm'])await copy('node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.'+ext,'ffmpeg-core.'+ext)
+for(const path of ['mediabunny/LICENSE','libheif-js/libheif-wasm/LICENSE']){
+  notices+='\n\n'+path+'\n'+await readFile('node_modules/'+path,'utf8')
+}
+notices+='\n\n'+await readFile('media-notices.txt','utf8')
 await save('licenses.txt',notices)
+await build({entryPoints:['media-worker.js'],external:['./heif.mjs','./ffmpeg-core.js'],
+  bundle:true,minify:true,outdir:'dist',format:'esm',target:'safari16.4',legalComments:'eof'})
 await build({entryPoints:['app.js','highlight.js'],external:['./pdf.min.mjs','./libarchive.js'],bundle:true,minify:true,outdir:'dist',format:'esm',target:'safari16.4',legalComments:'eof'})
 // Reuse the CAD canvas in a same-origin frame. Android reads /data from its WebView.
 const cad=await readFile('../preview/viewer.js','utf8')

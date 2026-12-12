@@ -56,14 +56,23 @@ def package(tmp, archive, output):
     for file in ["package.json", "main.cjs", "preload.cjs"]:
         shutil.copyfile(SOURCE / file, resources / file)
     shutil.copytree(SOURCE / "dist", resources / "dist", ignore=shutil.ignore_patterns(".git"))
-    # Exercise both Word readers and ODT on each target without shipping
-    # the test files or adding items to the home screen.
+    # Supply the full media corpus only during the installed-app test.
     examples = []
+    dest = resources / "dist" / "demo"
+    samples = SOURCE.parent / "samples"
+    media = []
+    for group in ("images", "video", "audio"):
+        for fixture in sorted((samples / group).iterdir()):
+            ext = fixture.suffix[1:]
+            kind = "special" if ext in ("mid", "midi") else group
+            media.append([ext, kind])
+            examples.append(shutil.copyfile(fixture, dest / ("house." + ext)))
+    manifest = dest / "checks.json"
+    manifest.write_text(json.dumps(media), encoding="utf-8")
+    examples.append(manifest)
     for source in ("documents/house.doc", "documents/house.odt", "text/milfile.gpx",
-                   "scores/morning.mxl", "games/opening.kif", "science/light.npz", "audio/notes.mid"):
-        file = "house" + Path(source).suffix
-        examples.append(shutil.copyfile(SOURCE.parent / "samples" / source,
-                                        resources / "dist" / "demo" / file))
+                   "scores/morning.mxl", "games/opening.kif", "science/light.npz"):
+        examples.append(shutil.copyfile(samples / source, dest / ("house" + Path(source).suffix)))
     flags = [] if windows else ["--ozone-platform=headless", "--disable-gpu"]
     subprocess.run([exe, *flags], check=True, timeout=180, env={**os.environ, "AFV_SELF_TEST": "1"})
     for file in examples:

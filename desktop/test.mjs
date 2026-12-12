@@ -69,3 +69,27 @@ test('offline frames reuse the packaged HTML for every file extension',async()=>
     assert.equal(await result,url)
   }
 })
+
+import {wbmp,dng} from './bitmap.js'
+import {ringtone} from './ringtone.js'
+test('WBMP reads multibyte dimensions and resets the bit position at each row',()=>{
+  const pic=wbmp(readFileSync('../samples/images/house.wbmp'))
+  assert.deepEqual([pic.width,pic.height],[400,240])
+  const small=wbmp(Uint8Array.of(0,0,3,2,0b10100000,0b01011111))
+  assert.deepEqual([...small.data.filter((_,i)=>i%4===0)],[255,0,255,0,255,0])
+  for(const invalid of [[0,0,1,1],[1,0,1,1,0],[0,0,128,128],[0,0,0,0,0]]){
+    assert.throws(()=>wbmp(new Uint8Array(invalid)))
+  }
+})
+test('DNG linear strips and local ringtone audio',()=>{
+  const pic=dng(readFileSync('../samples/images/house.dng'))
+  assert.deepEqual([pic.width,pic.height],[400,240])
+  assert.throws(()=>dng(readFileSync('../samples/images/house.dng').subarray(0,350)))
+  for(const ext of ['imy','rtttl']){
+    const wav=ringtone(ext,readFileSync('../samples/audio/notes.'+ext,'utf8'))
+    assert.equal(wav.type,'audio/wav')
+    assert.equal(wav.size,88244)
+  }
+  assert.throws(()=>ringtone('rtttl','abc:d=4,o=5,b=0:c'))
+  assert.throws(()=>ringtone('imy','MELODY:*5c2??'))
+})

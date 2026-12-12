@@ -1,7 +1,7 @@
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 import {MiB,extension,size,detect,csv,hex,decode} from './helpers.js'
-import {renderPages,showFrame,showImage,openArchive,showDatabase} from './renderers.js'
+import {renderPages,showFrame,showImage,showMedia,openArchive,showDatabase} from './renderers.js'
 
 const $=id=>document.getElementById(id)
 const el=(tag,cls='',text='')=>{
@@ -179,15 +179,7 @@ async function openFile(file,as='auto'){
       case 'DRAWING': case 'MODEL': await showFrame(ui);break
       case 'PDF': case 'PRINT': case 'TYPST': await renderPages(ui,show);break
       case 'SVG': case 'IMAGE':await showImage(ui);break
-      case 'AUDIO': case 'VIDEO': {
-        const m=el(show.toLowerCase())
-        const url=URL.createObjectURL(file)
-        dispose(()=>{m.pause();m.removeAttribute('src');m.load();URL.revokeObjectURL(url)})
-        m.onerror=()=>fail({userMessage:'この環境で再生できない形式です。'})
-        m.controls=true;m.playsInline=true;m.src=url
-        display('media',m)
-        break
-      }
+      case 'AUDIO': case 'VIDEO': await showMedia(ui,show);break
       case 'FONT':{
         if(file.size>32*MiB)throw Error()
         const face=new FontFace('localFace'+id,await file.arrayBuffer())

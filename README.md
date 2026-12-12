@@ -4,18 +4,25 @@
 
 ## ダウンロードと起動
 
-| 環境 | v1.3.1 | 使い方 |
+| 環境 | v1.3.2 | 使い方 |
 | --- | --- | --- |
-| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-android.apk) | 旧版から上書き更新できます |
-| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
-| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
+| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.2/all-file-viewer-1.3.2-android.apk) | 旧版から上書き更新できます |
+| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.2/all-file-viewer-1.3.2-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
+| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.2/all-file-viewer-1.3.2-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
 | iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
 
-[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全222拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
+[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全222拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.2/all-file-viewer-1.3.2-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
 
 PC 版は Electron を含むポータブル版で、アプリ固有のコード署名はありません。Linux は GTK 3・NSS・ユーザー名前空間を利用できるデスクトップ環境向けです。起動できない環境では Web 版をお使いください。PC ではドラッグ＆ドロップ、Ctrl + O、複数ファイル選択も使えます。
 
-iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約53 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
+iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約86 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
+
+## v1.3.2 の Windows・Linux・Web 版
+
+- [WBMP](samples/images/house.wbmp) の白黒画像と、[HEIC](samples/images/house.heic)・[HEIF](samples/images/house.heif) の主画像を読み込み、拡大・回転できます。Windows 用 HEIF 拡張機能の追加は不要です。DNG は埋め込み JPEG と非圧縮の一部に対応し、RAW 現像は行いません。
+- [動画の TS](samples/video/sun.ts) は H.264 と AAC を優先して再圧縮せずに MP4 へ移し替えます。上限は512 MiBです。直接再生できない動画の一部と MPG・MPEG は128 MiBまで端末内で変換します。最大1920×1080、変換後192 MiB未満、処理時間は最大3分です。暗号化、放送の複数番組、字幕や複数音声の選択には対応していません。TypeScript の .ts は引き続きソースを色分けします。
+- AMR（8 MiBまで）、基本的な RTTTL・iMelody 着信音（64 KiB・3分まで）を音声として再生します。アプリ内で一時的に変換し、元のファイルには書き込みません。
+- これらの改善は PC・Web 版が対象です。Android の画像・動画・音声の対応は引き続き端末の機能によります。
 
 ## MIDI を聴く
 
