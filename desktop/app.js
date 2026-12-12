@@ -142,6 +142,7 @@ async function openFile(file,as='auto'){
     if(!active())return
     const box=el('div','note')
     box.append(el('b','','プレビューできませんでした'),el('div','',e?.userMessage || '未対応のデータや暗号化されたファイルは開けません。'))
+    if(ext==='odt'&&as==='auto')box.append(button('本文の簡易表示',()=>openFile(file,'office'),'secondary'))
     if(as!=='hex')box.append(button('16進数で確認',()=>openFile(file,'hex'),'secondary'))
     actions()
     display('center',box)
@@ -167,6 +168,7 @@ async function openFile(file,as='auto'){
     const kind=detect(formats,file,head)
     $('meta').textContent=formats[kind].label+'  ·  '+size(file.size)
     const choices=[['auto','標準表示'],['text',kind==='TYPST'?'Typst ソース':'テキスト'],['hex','16進数']]
+    if(ext==='odt')choices.splice(1,0,['office','本文の簡易表示'])
     if(head[0]===80&&head[1]===75&&kind!=='ARCHIVE')choices.push(['archive','内部ファイル'])
     select(choices,as,m=>openFile(file,m),mode)
     const show=as==='auto'?kind:as.toUpperCase()

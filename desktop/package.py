@@ -56,8 +56,17 @@ def package(tmp, archive, output):
     for file in ["package.json", "main.cjs", "preload.cjs"]:
         shutil.copyfile(SOURCE / file, resources / file)
     shutil.copytree(SOURCE / "dist", resources / "dist", ignore=shutil.ignore_patterns(".git"))
+    # Exercise both Word readers and ODT on each target without shipping
+    # the test files or adding items to the home screen.
+    examples = []
+    for ext in ("doc", "odt"):
+        file = "house." + ext
+        examples.append(shutil.copyfile(SOURCE.parent / "samples" / "documents" / file,
+                                        resources / "dist" / "demo" / file))
     flags = [] if windows else ["--ozone-platform=headless", "--disable-gpu"]
     subprocess.run([exe, *flags], check=True, timeout=180, env={**os.environ, "AFV_SELF_TEST": "1"})
+    for file in examples:
+        file.unlink()
     stem = f"{NAME}-{VERSION}-{target}-x64"
     output.mkdir(parents=True, exist_ok=True)
     if windows:

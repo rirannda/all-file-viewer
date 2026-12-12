@@ -13,9 +13,9 @@ enum Format {
     MARKDOWN("Markdown", 0xff2769b0, "md markdown mkd"),
     HTML("HTML", 0xffbc591e, "html htm xhtml"),
     TABLE("表", 0xff007b62, "csv tsv"),
-    PRINT("Office プレビュー", 0xff3367b8, "doc docx docm xls xlsx xlsm ppt pptx pptm"),
+    PRINT("Office プレビュー", 0xff3367b8, "doc docx docm xls xlsx xlsm ppt pptx pptm odt"),
     TYPST("Typst", 0xff00776e, "typ"),
-    OFFICE("文書・電子書籍", 0xff3367b8, "odt ods odp epub"),
+    OFFICE("文書・電子書籍", 0xff3367b8, "ods odp epub"),
     ARCHIVE("アーカイブ", 0xffa96a12, "zip jar apk apks aab xapk war cbz 7z cb7 tar tgz gz gzip bz2 tbz2 xz txz"),
     DATABASE("SQLite", 0xff007b62, "sqlite sqlite3 db db3"),
     FONT("フォント", 0xff8154ba, "ttf otf ttc"),
@@ -48,7 +48,7 @@ enum Format {
                 if ((" " + type.extensions + " ").contains(" " + ext + " ")) return type;
             }
         }
-        if (mime.equals("application/msword") || mime.equals("application/vnd.ms-excel") ||
+        if (mime.equals("application/vnd.oasis.opendocument.text") || mime.equals("application/msword") || mime.equals("application/vnd.ms-excel") ||
                 mime.equals("application/vnd.ms-powerpoint") || mime.startsWith("application/vnd.openxmlformats-officedocument.")) return PRINT;
         if (mime.equals("text/typst") || mime.equals("application/typst")) return TYPST;
         if (mime.equals("application/dxf") || mime.equals("image/vnd.dxf") ||

@@ -1,3 +1,4 @@
+import {wordLayout} from './word-layout.mjs'
 import {legacyOffice,legacyPdf} from './legacy-office.mjs'
 import {build} from 'esbuild'
 import {copyFile} from 'node:fs/promises'
@@ -7,6 +8,6 @@ const options = {
   banner:{js:'/* Generated from preview/ with npm run build. See ThirdParty.txt. */'}
 }
 await build({...options, entryPoints:['reader.js','viewer.js','print.js']})
-await build({...options, entryPoints:['office.js'],plugins:[legacyOffice,legacyPdf], define:{globalThis:'self'}})
+await build({...options, entryPoints:['office.js'],plugins:[legacyOffice,legacyPdf,wordLayout], define:{globalThis:'self'}})
 await build({...options, entryPoints:['typst.js'], inject:['./compiler-host.js'], define:{'import.meta.url':'""'}})
 await copyFile('node_modules/@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm',outdir+'/compiler.wasm')

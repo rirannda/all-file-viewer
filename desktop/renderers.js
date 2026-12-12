@@ -46,7 +46,7 @@ async function convert(ui,typ){
       worker.onmessage=e=>resolve(e.data)
       worker.onerror=()=>reject(error('変換処理を起動できませんでした。'))
       ui.dispose(()=>reject(Error('closed')))
-      worker.postMessage({input,fonts,wasm},[input,...fonts,...(wasm?[wasm]:[])])
+      worker.postMessage({input,fonts,wasm,ext:ui.ext},[input,...fonts,...(wasm?[wasm]:[])])
     }),180000)
     if(result.error)throw error(result.error.replace('Android System WebView','ブラウザー').replace('WebView','ブラウザー'))
     if(!result.pdf?.length || result.pdf.length>32*MiB)throw error('PDF を作成できないか、出力が 32 MiB を超えています。')
@@ -200,7 +200,7 @@ export async function openArchive(ui,office,rich){
       if(ui.ext==='epub')article.append(...rich(source).childNodes)
       else{
         const xml=new DOMParser().parseFromString(source,'application/xml')
-        for (const p of Array.from(xml.getElementsByTagNameNS('*','p')).slice(0,6000))
+        for (const p of Array.from(xml.getElementsByTagName('*')).filter(n=>n.localName==='p'||n.localName==='h').slice(0,6000))
           article.append(el('p','',p.textContent))
       }
     }

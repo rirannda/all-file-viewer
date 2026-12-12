@@ -104,7 +104,7 @@ public class ViewerActivity extends Screen {
         load(()->Document.local("preview.pdf", file), pdf->new Pictures(this,pdf).page(0));
     }
     private boolean hasSimpleView() {
-        return doc!=null && doc.kind==Format.PRINT && doc.ext().matches("(doc|xls|ppt)[xm]");
+        return doc!=null && doc.kind==Format.PRINT && doc.ext().matches("(doc|xls|ppt)[xm]|odt");
     }
     @Override protected void onPause() {
         if (player!=null) player.pause();

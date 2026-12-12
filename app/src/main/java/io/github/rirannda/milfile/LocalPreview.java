@@ -34,7 +34,7 @@ final class LocalPreview implements AutoCloseable {
             activity.fail(new Document.Limit("この形式のプレビューは" + limit + " MiBまでです。"));
             return;
         }
-        if (doc.kind == Format.PRINT && doc.ext().matches("(doc|xls|ppt)[xm]") && android.os.Build.VERSION.SDK_INT <= 28) {
+        if (doc.kind == Format.PRINT && doc.ext().matches("(doc|xls|ppt)[xm]|odt") && android.os.Build.VERSION.SDK_INT <= 28) {
             activity.load(() -> Office.storedCopy(doc.file()), file -> { stored=file; launch(); });
         } else launch();
     }

@@ -4,18 +4,24 @@
 
 ## ダウンロードと起動
 
-| 環境 | v1.2.0 | 使い方 |
+| 環境 | v1.2.1 | 使い方 |
 | --- | --- | --- |
-| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-android.apk) | 旧版から上書き更新できます |
-| Windows x64 | [ZIP](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
-| Linux x64 | [tar.gz](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
-| iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/android-all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
+| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.2.1/all-file-viewer-1.2.1-android.apk) | 旧版から上書き更新できます |
+| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.2.1/all-file-viewer-1.2.1-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
+| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.2.1/all-file-viewer-1.2.1-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
+| iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
 
-[最新リリースと SHA-256](https://github.com/rirannda/android-all-file-viewer/releases/latest) ・ [全186拡張子のサンプル集](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
+[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全186拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.2.1/all-file-viewer-1.2.1-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
 
 PC 版は Electron を含むポータブル版で、アプリ固有のコード署名はありません。Linux は GTK 3・NSS・ユーザー名前空間を利用できるデスクトップ環境向けです。起動できない環境では Web 版をお使いください。PC ではドラッグ＆ドロップ、Ctrl + O、複数ファイル選択も使えます。
 
 iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約50 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
+
+## 文書のプレビュー
+
+DOC・DOCX・ODT は端末上で PDF に変換して表示します。v1.2.1 では旧 DOC の文字色、行間、表の高さや罫線を改善し、ODT の見出し、段落、表、埋め込み画像、ページ番号を表示できるようにしました。ODT の文字だけを読みたいときは Android の「︙」から「本文・セルの簡易表示」、PC・Web の表示方法から「本文の簡易表示」を選べます。
+
+[同じ設計メモの DOC](samples/documents/house.doc) ・ [DOCX](samples/documents/house.docx) ・ [ODT](samples/documents/house.odt) で比較できます。
 
 ## シンタックスハイライト
 
@@ -28,7 +34,7 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 3. 画像・PDF はピンチまたはダブルタップで拡大できます。PDF のページ番号をタップすると、指定ページへ移動します。表は縦横にスクロールでき、セルをタップすると内容を確認できます。
 4. 右上の「︙」からテキスト表示と16進数表示に切り替えられます。文字化けした場合は画面下の文字コードをタップしてください。
 5. 図面はドラッグで移動、3Dモデルはドラッグで回転できます。2本指で拡大・移動します。「全体」で元に戻せます。図面のレイヤー、3Dの視点・表示方法・パーツを画面下から変更できます。
-6. Office 文書と Typst は端末内で一時的な PDF に変換して表示します。OOXML の本文・セルや Typst のソースは右上のメニューから確認できます。
+6. Office 文書・ODT と Typst は端末内で一時的な PDF に変換して表示します。OOXML の本文・セルや Typst のソースは右上のメニューから確認できます。
 
 ## 判定対象の拡張子
 
@@ -45,7 +51,8 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 | PDF | pdf | ページ単位の描画、回転、ページ移動 |
 | 音声 | mp3 m4a aac flac wav ogg oga opus amr mid midi rtttl imy | 再生、一時停止、シーク |
 | 動画 | mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov | 再生、一時停止、シーク |
-| 文書 | odt odp epub | 本文・スライドのテキストを抽出。EPUB は目次順ではなく書籍の指定した読み順に対応 |
+| OpenDocument テキスト | odt | ページ表示、本文の簡易表示。表の結合セル、埋め込み PNG・JPEG、基本的な見出し・段落・ヘッダー・フッターに対応 |
+| 文書 | odp epub | 本文・スライドのテキストを抽出。EPUB は目次順ではなく書籍の指定した読み順に対応 |
 | 表 | csv tsv ods | セルの値を表示。ブックはシートを選択可能 |
 | アーカイブ | zip jar apk apks aab xapk war cbz 7z cb7 tar tgz gz gzip bz2 tbz2 xz txz | 一覧、名前検索、項目を開いて表示。圧縮された TAR は2段階で展開 |
 | データベース | sqlite sqlite3 db db3 | SQLite のテーブルを選んで閲覧 |
@@ -62,9 +69,9 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 - インターネット、全ファイルへのアクセス、連絡先などの権限は要求しません。クラウドのファイルを選んだ場合、提供元のアプリが通信することがあります。
 - 元のファイルは変更しません。閲覧用のコピーにはアプリ専用キャッシュを使用し、画面を閉じる際に削除します。異常終了などで残った古いコピーは次回以降のファイル読み込み時に掃除します。
 - 再アクセスの権限が得られたファイルについて、名前、参照先、種類とサイズを履歴に最大12件記録します。「履歴を消去」で履歴と保存済みアクセス権を削除できます。
-- 図面・3D・Office は入力32 MiBまで、Typst は2 MiBまで、変換後の PDF は32 MiBまでです。これらの表示には新しい Android System WebView を推奨します。Typst には WebAssembly に対応した新しい WebView が必要です。
+- 図面・3D・Office・ODT は入力32 MiBまで、Typst は2 MiBまで、変換後の PDF は32 MiBまでです。これらの表示には新しい Android System WebView を推奨します。Typst には WebAssembly に対応した新しい WebView が必要です。
 - 図面・3D は単一ファイルで完結するものが対象です。外部参照、材質、一部の形状や文字が省略される場合があります。寸法や施工判断は元の設計ソフトで確認してください。
-- Microsoft Office との表示の差があります。特に改ページ、フォント、図表、数式の計算結果、旧バイナリ形式のレイアウトは一致しない場合があります。マクロは実行しません。OpenDocument・EPUB はテキストや表の簡易表示です。
+- Microsoft Office との表示の差があります。特に改ページ、フォント、図表、数式の計算結果、旧バイナリ形式のレイアウトは一致しない場合があります。マクロは実行しません。ODT では浮動画像を行内に置きます。複雑な段組みや図形、外部参照、複数のページスタイルを使う文書では差が出ます。ODS・ODP・EPUB はテキストや表の簡易表示です。
 - Typst は外部ファイル、追加パッケージや任意のフォントの読み込みに対応していません。日本語用に BIZ UDPGothic を同梱しています。日本語が表示されない場合は `#set text(font: "BIZ UDPGothic")` を指定してください。
 - 暗号化ファイル、DRM 保護された書籍、RAR の専用表示はありません。
 - テキスト・CSV 等は先頭 1 MiB、表は最大 1,000 行・64 列・16,000 セル、1セルあたり2,048文字を目安にプレビューします。アーカイブは先頭5,000項目まで、1項目96 MiB、5階層までです。SVG は展開後4 MiBまでです。画像は縮小する場合があります。

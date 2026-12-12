@@ -1,3 +1,4 @@
+import {odtReader} from './odt.js'
 import {Ream} from 'reamkit'
 
 // Compatibility with older Android System WebView builds.
@@ -32,10 +33,10 @@ for (const proto of [Array.prototype,String.prototype,Uint8Array.prototype]) {
   if (!proto.at) proto.at = function(i) { return this[i<0 ? this.length+i : i] }
 }
 
-self.onmessage = async ({data:{input, fonts}}) => {
+self.onmessage = async ({data:{input, fonts, ext}}) => {
   try {
     const regular = new Uint8Array(fonts[0]), bold = new Uint8Array(fonts[1])
-    const doc = Ream.parse(new Uint8Array(input))
+    const doc = Ream.parse(new Uint8Array(input),ext==='odt'?{readers:[odtReader]}:{})
     const pdf = await doc.convert('pdf',{fonts:{regular,bold,italic:regular,boldItalic:bold}})
     self.postMessage({pdf},[pdf.buffer])
   } catch (err) {

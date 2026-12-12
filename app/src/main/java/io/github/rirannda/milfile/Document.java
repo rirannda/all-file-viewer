@@ -87,7 +87,10 @@ final class Document {
             kind = Format.sniff(read(in, 512), kind);
         }
     }
-    String ext() { return Format.ext(name); }
+    String ext() {
+        String ext=Format.ext(name);
+        return ext.isEmpty() && mime.equals("application/vnd.oasis.opendocument.text") ? "odt" : ext;
+    }
     static byte[] read(InputStream in, int limit) throws IOException {
         byte[] data = new byte[limit];
         int pos = 0;

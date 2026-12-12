@@ -9,7 +9,9 @@
   "dependencies": {
     "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
     "ezpzfile-cad": "0.1.0",
-    "reamkit": "1.37.1"
+    "fflate": "0.8.4",
+    "reamkit": "1.37.1",
+    "saxes": "6.0.0"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

@@ -2,18 +2,25 @@
 
 ## 別のチャットで最初に伝えること
 
-> GitHub の rirannda/android-all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
+> GitHub の rirannda/all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
 
-- [リポジトリ](https://github.com/rirannda/android-all-file-viewer) ・ [リリース](https://github.com/rirannda/android-all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/android-all-file-viewer/tree/main/samples)
-- ここでの実装基準は v1.2.0、versionCode 3。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
-- 新しい環境では `git clone https://github.com/rirannda/android-all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
+- [リポジトリ](https://github.com/rirannda/all-file-viewer) ・ [リリース](https://github.com/rirannda/all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/all-file-viewer/tree/main/samples)
+- ここでの実装基準は v1.2.1、versionCode 4。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
+- 新しい環境では `git clone https://github.com/rirannda/all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
 
 ## PC・Web とリリースの流れ
 
-- [desktop/README.md](desktop/README.md) に Windows・Linux と iOS（Safari の PWA）の実装、検証、ビルド手順があります。iOS 用の署名済み IPA や Xcode プロジェクトはありません。配布先は [GitHub Releases](https://github.com/rirannda/android-all-file-viewer/releases) と [GitHub Pages](https://rirannda.github.io/android-all-file-viewer/) です。公開先の変更を依頼されていない限り GitHub を使います。
-- 旧版のリンクと Android 更新を維持するため、リポジトリ名、パッケージ ID、署名関連の名前を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
-- v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/android-all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
+- [desktop/README.md](desktop/README.md) に Windows・Linux と iOS（Safari の PWA）の実装、検証、ビルド手順があります。iOS 用の署名済み IPA や Xcode プロジェクトはありません。配布先は [GitHub Releases](https://github.com/rirannda/all-file-viewer/releases) と [GitHub Pages](https://rirannda.github.io/all-file-viewer/) です。公開先の変更を依頼されていない限り GitHub を使います。
+- リポジトリは rirannda/all-file-viewer に移動済みです。Pages のパスは /all-file-viewer/ です。Android の上書き更新のため、従来のパッケージ ID と署名鍵を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
+- v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
 - 次回の確認候補は iOS の Safari とインストールした PWA でのファイル選択、ページ移動、オフラインでの再起動、実機 Android での長い Office 文書と Typst です。Windows・Linux は Electron の更新時に公式 SHA-256 とアプリ起動を再検証します。
+
+## v1.2.1 の文書表示
+
+- Android と PC・Web とも ODT を PRINT に振り分け、拡張子を変換 Worker に渡します。Android の ViewerActivity と PC・Web の app.js は本文の簡易表示への切替を維持しています。ODS・ODP の既存動作は変更しません。
+- [word-layout.mjs](preview/word-layout.mjs) は固定バージョンの reamkit にビルド時に適用する補正です。DOC の文字色・行間・表・空段落、日本語の自動行間を扱います。依存の更新で適用位置が合わないとビルドが停止します。変更は node_modules に直接書かず、このファイルで管理してください。
+- [odt.js](preview/odt.js) と [odt-style.js](preview/odt-style.js) は ODT の ZIP 内の content.xml、styles.xml、Pictures/ の PNG・JPEG を使い、同じ変換ライブラリ用の文書モデルを生成します。外部リソースや DTD は読み込みません。各ファイル最大8 MiB、対象の合計24 MiB、最大16,000セルなどの制限を設けています。
+- サンプル三形式と画像・セル結合・改ページを含むテスト文書の見た目を検査するには、プレビューを再生成後にリポジトリ直下で `python3 tools/check-office-layout.py` を実行します。PyMuPDF と Node.js 24 が必要です。変換後の見出し色・セル位置・行高・ページ数も検査します。実機では印刷プレビューと簡易表示の往復、拡大、ページ移動も確認してください。
 
 ## コードを探す
 
@@ -74,7 +81,7 @@ git diff --stat
 
 - 186は登録した拡張子の数です。すべての版や内容を読める保証はありません。図面・3D・Office は32 MiB、Typst は2 MiB、変換 PDF は32 MiBまで。その他の制限は README にあります。
 - CAD は表示用です。JWC の線種・色・文字配置、DWG の一部要素、IPT・SKP などの形状に欠落があり得ます。外部ファイルを参照する部品やテクスチャは読みません。CAD のテストは形状の存在を検査します。精密な寸法や見た目の一致は別途検証が必要です。
-- Office のページ表示はレイアウトを近似します。暗号化、マクロ実行、外部参照、複雑な図表や再計算は保証しません。ODF・EPUB は従来の簡易表示です。
+- Office のページ表示はレイアウトを近似します。暗号化、マクロ実行、外部参照、複雑な図表や再計算は保証しません。ODT は単一ページスタイルと行内画像を基本とし、複雑な図形や回り込みは簡略化します。ODS・ODP・EPUB は簡易表示です。
 - Typst は単一の UTF-8 文書に限定。日本語には BIZ UDPGothic、数式には New Computer Modern Math などを同梱。WebAssembly に対応した新しい WebView で確認してください。外部パッケージ・画像・フォントの追加は未対応です。
 - v1.1.0 の検証には Robolectric API 35、Android 9 エミュレーター、Chromium と Node.js を使用しました。Typst の PDF と日本語は Chromium で確認しました。Android 実機での全件確認は未実施です。次回は現行の Android 実機での Typst と長い Office 文書の確認を優先してください。
 
@@ -108,7 +115,7 @@ gh release create "v$V" --draft --target "$(git rev-parse HEAD)" --title "all-fi
 
 ```sh
 (cd desktop && npm ci --ignore-scripts && npm run build && npm test)
-git fetch origin gh-pages
+git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
 (
   set -e
   export GIT_INDEX_FILE="$(mktemp -d)/index"
@@ -121,8 +128,8 @@ git fetch origin gh-pages
   commit=$(git commit-tree "$tree" -p origin/gh-pages -m "Publish all-file-viewer $V")
   git push origin "$commit:refs/heads/gh-pages"
 )
-gh api repos/rirannda/android-all-file-viewer/pages --jq '.status'
+gh api repos/rirannda/all-file-viewer/pages --jq '.status'
 ```
 
-6. PC のビルドは [v1.2.0 の配布ワークフロー](https://github.com/rirannda/android-all-file-viewer/blob/dist/v1.2.0/.github/workflows/attach.yml) が参考になります。専用の新規 dist/v… ブランチに、署名済み APK・サンプル ZIP・それぞれの SHA-256 と、バージョン・ソース SHA・Pages SHA を更新したワークフローを置きます。作成時だけ Windows・Linux のビルドとスモークテスト、Pages の応答照合、ドラフトへの添付を実行します。署名鍵は不要です。通常のアップロードが可能なら両環境で `desktop/package.py` を実行し、完成した4配布物と各 SHA-256 をまとめて `gh release upload` で添付することもできます。
+6. PC のビルドは [v1.2.1 の配布ワークフロー](https://github.com/rirannda/all-file-viewer/blob/dist/v1.2.1/.github/workflows/attach.yml) が参考になります。専用の新規 dist/v… ブランチに、署名済み APK・サンプル ZIP・それぞれの SHA-256 と、バージョン・ソース SHA・Pages SHA を更新したワークフローを置きます。作成時だけ Windows・Linux のビルドとスモークテスト、Pages の応答照合、ドラフトへの添付を実行します。署名鍵は不要です。通常のアップロードが可能なら両環境で `desktop/package.py` を実行し、完成した4配布物と各 SHA-256 をまとめて `gh release upload` で添付することもできます。
 7. `gh release view "v$V" --json assets,isDraft,targetCommitish` で対象コミットと添付を照合し、テストと署名検査が完了してから `gh release edit "v$V" --draft=false --latest` で公開します。公開後にタグと SHA を照合し、ダウンロードした APK を sha256sum と apksigner で再確認します。配布ブランチには開発変更を加えず、次回も main から作業を始めます。

@@ -6,7 +6,7 @@
 | --- | --- |
 | [drawings](drawings/) | 2D図面20拡張子。平面図、家の線画、基板のパターンと穴。DXF はレイヤー「家具」の切り替えも試せます |
 | [models](models/) | 3Dモデル15拡張子。家、壁、穴あきプレートなど。視点の変更、回転、拡大、ワイヤーフレーム |
-| [documents](documents/) | Word と PowerPoint、PDF、Typst、ODF、EPUB、Markdown、HTML。house.typ では日本語と面積の計算結果 63.2 m² を確認できます |
+| [documents](documents/) | Word と PowerPoint、PDF、Typst、ODF、EPUB、Markdown、HTML。house.doc・house.docx・house.odt は同じ設計メモです。見出しの色と2列5行の表を比較できます。house.typ では日本語と面積の計算結果 63.2 m² を確認できます |
 | [tables](tables/) | Excel、ODS、CSV、TSV。ブックは「面積」と「費用」の2シート |
 | [archives](archives/) | ZIP・7z・TAR 系、圧縮単体、コミック、アプリ用コンテナなど。Android 形式は専用の空アプリから生成。実行コードや権限はありません |
 | [images](images/) | 家と湖の画像、アニメーション GIF、SVG、圧縮 SVG など。DNG は合成したリニアグレースケールのデータです |

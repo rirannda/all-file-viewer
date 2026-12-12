@@ -73,9 +73,37 @@ test('all repository drawing and model fixtures yield geometry', async () => {
 
 test('legacy and modern Office samples produce PDFs', async () => {
   const embedded=fonts(officeFonts)
-  for (const ext of ['doc','docx','docm','xls','xlsx','xlsm','ppt','pptx','pptm']) {
+  for (const ext of ['doc','docx','docm','odt','xls','xlsx','xlsm','ppt','pptx','pptm']) {
     const path='../samples/'+(ext.startsWith('xls')?'tables':'documents')+'/house.'+ext
     const input = readFileSync(new URL(path,import.meta.url))
-    assertPdf(await run('office',{input,fonts:embedded}))
+    assertPdf(await run('office',{input,fonts:embedded,ext}))
   }
+})
+
+test('ODT styles, embedded image, merged cells, page break and local-only resources',async()=>{
+  const {odtReader}=await import('./odt.js')
+  const {fixture}=await import('./odt-fixture.mjs')
+  const input=fixture()
+  const {doc}=odtReader.read(input)
+  const title=doc.body[0].paragraph.runs[0]
+  assert.equal(title.properties.colorHex,'00776E')
+  assert.equal(title.properties.bold,true)
+  assert.equal(title.properties.fontSizePt,20)
+  const images=doc.body.flatMap(p=>p.paragraph?.runs||[]).filter(r=>r.inlineImage)
+  assert.equal(images.length,1)
+  assert.equal(images[0].inlineImage.width,160)
+  const {rows}=doc.body.find(t=>t.table).table
+  assert.equal(rows[0].cells[0].properties.colSpan,2)
+  assert.equal(rows[1].cells[0].properties.merge,'start')
+  assert.equal(rows[2].cells[0].properties.merge,'end')
+  assert.equal(rows[2].cells[0].properties.borders.left.colorHex,'00776E')
+  assert.equal(rows[2].cells[0].properties.borders.top,undefined)
+  assert.equal(doc.body.filter(p=>p.paragraph?.properties.pageBreakBefore).length,1)
+  const result=await run('office',{input,fonts:fonts(officeFonts),ext:'odt'})
+  assertPdf(result)
+  const pdf=Buffer.from(result.pdf).toString('latin1')
+  assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length,2)
+  assert.match(pdf,/\/Subtype\s*\/Image\b/)
+  assert.throws(()=>odtReader.read(fixture('','<!DOCTYPE doc>')),/doctype/)
+  assert.throws(()=>odtReader.read(fixture('<text:p>'+'<text:s text:c="4096"/>'.repeat(1024)+'</text:p>')),/limit/)
 })

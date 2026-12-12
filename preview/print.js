@@ -43,7 +43,7 @@ async function start() {
       worker.onerror = () => reject(Error())
       const transfers = [input,...fonts]
       if (wasm) transfers.push(wasm)
-      worker.postMessage({input,fonts,wasm},transfers)
+      worker.postMessage({input,fonts,wasm,ext:location.hash.slice(1)},transfers)
     })
     if (result.error) problem = result.error
     else if (!result.pdf || !result.pdf.length || result.pdf.length > 32*1024*1024) problem = 'PDF の生成に失敗したか、出力が32 MiBを超えました。'

@@ -18,10 +18,14 @@ public class FormatTest {
     }
 
     @Test public void previewFormats() {
-        for (String ext : "doc docm docx xls xlsm xlsx ppt pptm pptx".split(" "))
+        for (String ext : "doc docm docx xls xlsm xlsx ppt pptm pptx odt".split(" "))
             assertEquals(Format.PRINT,Format.guess("test."+ext,""));
         assertEquals(Format.PRINT,Format.guess("word","application/msword"));
         assertEquals(Format.TYPST,Format.guess("式.TYP","text/plain"));
+        Document odt = new Document("文書","application/vnd.oasis.opendocument.text",null,1024);
+        assertEquals(Format.PRINT,odt.kind);
+        assertEquals("odt",odt.ext());
+        assertEquals(Format.PRINT,Format.sniff("PK\003\004".getBytes(),Format.guess("sample.odt","application/zip")));
         assertEquals(Format.OFFICE,Format.guess("data.ods","application/zip"));
         assertEquals(Format.DRAWING,Format.guess("CAD.JWW",""));
         assertEquals(Format.MODEL,Format.guess("tool.STEP",""));

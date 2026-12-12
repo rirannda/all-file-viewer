@@ -74,8 +74,15 @@ async function smoke(){
   if(samples.length!==9||!window.desktopFiles)throw Error('Home or preload unavailable')
   const passed=[]
   for(const [ext,selector] of [['py','pre .hljs-number'],['csv','table td'],['dxf','frame'],['glb','frame'],
-    ['pdf','canvas'],['docx','canvas'],['typ','canvas']]){
-    samples.find(b=>b.textContent.endsWith('.'+ext)).click()
+    ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas']]){
+    if(ext==='odt'||ext==='doc'){
+      const response=await fetch('demo/house.'+ext)
+      if(!response.ok)throw Error('Missing fixture: '+ext)
+      const transfer=new DataTransfer()
+      transfer.items.add(new File([await response.blob()],'house.'+ext))
+      $('#picker').files=transfer.files
+      $('#picker').dispatchEvent(new Event('change'))
+    }else samples.find(b=>b.textContent.endsWith('.'+ext)).click()
     for(let i=0;;i++){
       if(selector==='frame'?$('iframe')?.contentDocument?.querySelector('#toolbar:not([hidden])'):$(selector))break
       if(i>350||$('#stage .note b'))throw Error(ext+' '+$('#stage').textContent)

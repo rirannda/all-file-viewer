@@ -169,11 +169,11 @@ public class MainActivity extends Screen {
         }
     }
     private void about() {
-        StringBuilder help = new StringBuilder("all-file-viewer  v1.2.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
+        StringBuilder help = new StringBuilder("all-file-viewer  v1.2.1\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
         for (Format f : Format.values()) {
             if (f != Format.HEX) help.append("■ ").append(f.label).append("\n").append(f.extensions).append("\n\n");
         }
-        help.append("■ その他\n16進数と文字列で表示します。\n\n画像・動画・音声は端末の対応状況によります。Word・Excel・PowerPointは端末内でページに変換します。書式や図表が原本と異なる場合があります。マクロは実行しません。ODF・EPUBは本文やセルの簡易表示です。Typstは単一のUTF-8ファイルをコンパイルし、右上からソースも確認できます。図面はドラッグで移動、3Dはドラッグで回転できます。2本指で拡大・移動します。図面・3D・Officeは32 MiB、Typstは2 MiBまでです。最新のAndroid System WebViewをご利用ください。外部参照や一部の図形・材質は省略されます。暗号化ファイルには対応していません。大きなファイルは一部のみ表示する場合があります。\n\n履歴には再度開く許可を得られたファイルを最大12件保存します。");
+        help.append("■ その他\n16進数と文字列で表示します。\n\n画像・動画・音声は端末の対応状況によります。Word・Excel・PowerPoint・ODTは端末内でページに変換します。書式や図表が原本と異なる場合があります。マクロは実行しません。ODTはメニューから本文のみの表示にも切り替えられます。ODS・ODP・EPUBは本文やセルの簡易表示です。Typstは単一のUTF-8ファイルをコンパイルし、右上からソースも確認できます。図面はドラッグで移動、3Dはドラッグで回転できます。2本指で拡大・移動します。図面・3D・Officeは32 MiB、Typstは2 MiBまでです。最新のAndroid System WebViewをご利用ください。外部参照や一部の図形・材質は省略されます。暗号化ファイルには対応していません。大きなファイルは一部のみ表示する場合があります。\n\n履歴には再度開く許可を得られたファイルを最大12件保存します。");
         explain("対応形式と使い方", help.toString());
     }
 }
