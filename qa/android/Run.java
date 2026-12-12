@@ -3,6 +3,7 @@ import android.app.*;
 import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.BitmapDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.*;
@@ -51,10 +52,10 @@ public class Run extends Instrumentation {
         if(view.getWidth()<1||view.getHeight()<1||w<1||h<1)return null;
         if(Arrays.asList("heic","heif","wbmp","dng").contains(ext)){
             if(w!=400||h!=240)return "FAIL dimensions "+w+"x"+h;
-            Bitmap preview=Bitmap.createBitmap(100,60,Bitmap.Config.ARGB_8888);
-            Canvas c=new Canvas(preview);
-            c.scale(100f/view.getWidth(),60f/view.getHeight());
-            view.draw(c);
+            Bitmap raw=((BitmapDrawable)d).getBitmap();
+            Bitmap readable=raw.copy(Bitmap.Config.ARGB_8888,false);
+            Bitmap preview=Bitmap.createScaledBitmap(readable,100,60,true);
+            if(preview!=readable)readable.recycle();
             int low=255,high=0;
             for(int x=0;x<100;x++)for(int y=0;y<60;y++){
                 int red=Color.red(preview.getPixel(x,y));low=Math.min(low,red);high=Math.max(high,red);

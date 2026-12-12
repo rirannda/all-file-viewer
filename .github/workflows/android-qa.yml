@@ -29,9 +29,8 @@ jobs:
       - if: always()
         shell: bash
         run: |
-          echo "::notice::$(tail -c 650 job.log |tr '\n' ' ')"
+          echo "::notice::$(tail -c 650 job.log |tr '\n\r' ' ')"
           if test -f emu.log; then echo "::notice::$(tail -c 300 emu.log|tr '\n' ' ')"; fi
-          adb logcat -d AndroidRuntime:E '*:S' | tail -18 |tee errors.log || true
           if test -s errors.log; then echo "::notice::$(tail -c 750 errors.log|tr '\n' ' ')"; fi
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
