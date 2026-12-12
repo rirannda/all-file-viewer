@@ -50,4 +50,33 @@ public class ActivityTest {
     @Test public void rejectsFileScheme() throws Exception {
         opens(new Intent(Intent.ACTION_VIEW,Uri.parse("file:///etc/hosts")),"表示できませんでした");
     }
+
+    @Test public void localPreviewIsRestricted() throws Exception {
+        try (ActivityController<ViewerActivity> controller=Robolectric.buildActivity(ViewerActivity.class,
+                new Intent().putExtra("sample",MainActivity.SAMPLES[3])).setup()) {
+            ViewerActivity a=controller.get();
+            java.io.File sample=java.io.File.createTempFile("preview", ".typ",a.getCacheDir());
+            try {
+                java.nio.file.Files.write(sample.toPath(),new byte[]{65});
+                try (LocalPreview preview=new LocalPreview(a, Document.local("a.typ",sample))) {
+                    String base=LocalPreview.ORIGIN;
+                    for (String url:new String[]{"file:///etc/hosts","https://elsewhere.invalid/data",
+                            base+"/../data",base+"/%64ata",base+"/fonts/file",base+"@example.org/data"})
+                        assertEquals(url,404,preview.response(Uri.parse(url),"GET").getStatusCode());
+                    assertEquals(404,preview.response(Uri.parse(base+"/data"),"POST").getStatusCode());
+                    for (String path:new String[]{"/data","/print.html","/print.js","/typst.js","/office.js",
+                            "/index.html","/reader.js","/viewer.js","/fonts/BIZUDPGothic-Regular.ttf","/compiler.wasm"}) {
+                        android.webkit.WebResourceResponse response=preview.response(Uri.parse(base+path),"GET");
+                        assertEquals(path,200,response.getStatusCode());
+                        assertFalse(response.getResponseHeaders().get("Content-Security-Policy").contains("'unsafe-eval'"));
+                        try (java.io.InputStream in=response.getData()) {
+                            int first = in.read();
+                            if (path.equals("/data")) assertEquals(65,first);
+                            else assertTrue(first>=0);
+                        }
+                    }
+                }
+            } finally { sample.delete(); }
+        }
+    }
 }

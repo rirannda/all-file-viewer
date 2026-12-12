@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <link rel="stylesheet" href="viewer.css">
+  <title>図面と3Dモデル</title>
+</head>
+<body>
+  <main>
+    <div id="stage">
+      <canvas id="canvas" aria-label="プレビュー"></canvas>
+      <canvas id="axis" width="166" height="166" hidden></canvas>
+      <button id="badge" class="floating" hidden></button>
+      <div id="zoom" class="floating" hidden>
+        <button id="plus" aria-label="拡大">＋</button>
+        <button id="minus" aria-label="縮小">−</button>
+      </div>
+    </div>
+    <aside id="hint" hidden></aside>
+    <nav id="toolbar" hidden></nav>
+  </main>
+  <div id="status" role="status">
+    <div id="progress"></div>
+    <strong id="message">ファイルを読み込んでいます</strong>
+    <p id="explain">表示されない場合は Android System WebView を更新してください。</p>
+  </div>
+  <div id="veil" hidden>
+    <section role="dialog" aria-labelledby="heading">
+      <header><strong id="heading"></strong><button id="dismiss" aria-label="閉じる">×</button></header>
+      <div id="options"></div>
+    </section>
+  </div>
+  <script src="viewer.js"></script>
+</body>
+</html>

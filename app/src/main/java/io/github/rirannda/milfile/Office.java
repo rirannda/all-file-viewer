@@ -15,6 +15,39 @@ final class Office implements Closeable {
     private final ArrayList<String> paths = new ArrayList<>();
     private final String ext;
 
+    // Old WebViews can fail to inflate otherwise valid OOXML archives. Supply
+    // stored entries on these devices, with a budget on actual bytes read.
+    static File storedCopy(File original) throws IOException {
+        File tmp = File.createTempFile("parts-", ".zip", original.getParentFile());
+        try (ZipFile source=Archives.zip(original);
+             ZipOutputStream out=new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(tmp)))) {
+            long left=48L*Document.MB;
+            if (source.size()>4000) throw new Document.Limit("文書内のファイルが多すぎます。");
+            byte[] buf=new byte[32768];
+            for (Enumeration<? extends ZipEntry> en=source.entries(); en.hasMoreElements();) {
+                ZipEntry entry=en.nextElement();
+                if (entry.isDirectory()) continue;
+                if (entry.getSize()<0 || entry.getSize()>left) throw new Document.Limit("文書の展開後のサイズが大きすぎます。");
+                ZipEntry copy=new ZipEntry(entry.getName());
+                copy.setMethod(ZipEntry.STORED);
+                copy.setSize(entry.getSize());
+                copy.setCompressedSize(entry.getSize());
+                copy.setCrc(entry.getCrc());
+                out.putNextEntry(copy);
+                try (InputStream in=source.getInputStream(entry)) {
+                    int n;
+                    while ((n=in.read(buf))!=-1) {
+                        left-=n;
+                        if (left<0 || Thread.interrupted()) throw new IOException();
+                        out.write(buf,0,n);
+                    }
+                }
+                out.closeEntry();
+            }
+        } catch (Exception e) { tmp.delete(); throw e; }
+        return tmp;
+    }
+
     Office(Document doc) throws IOException {
         zip = Archives.zip(doc.file());
         ext = doc.ext();

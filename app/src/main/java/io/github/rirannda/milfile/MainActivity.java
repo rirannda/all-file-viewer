@@ -11,7 +11,8 @@ import org.json.JSONArray;
 import java.util.Arrays;
 
 public class MainActivity extends Screen {
-    static final String[] SAMPLES = {"湖の朝.svg", "旅の予算.csv", "旅のメモ.md"};
+    static final String[] SAMPLES = {"湖の朝.svg", "旅の予算.csv", "旅のメモ.md", "森の家・平面図.dxf", "森の家・立体模型.glb",
+            "森の家・設計メモ.docx", "森の家・面積計算.typ"};
     private static final int PICK = 101;
     private LinearLayout recent;
 
@@ -64,10 +65,9 @@ public class MainActivity extends Screen {
         gap(content, 24);
         content.addView(label("サンプルで試す", 17, INK, true));
         gap(content, 12);
-        String[] desc = {"ベクター画像", "スプレッドシート", "Markdown 文書"};
-        for (int i=0; i<SAMPLES.length; i++) {
+        for (int i : new int[]{3, 4, 5, 6, 0, 1, 2}) {
             String name = SAMPLES[i];
-            content.addView(item(name, desc[i], Format.guess(name, ""), () ->
+            content.addView(item(name, Format.guess(name, "").label, Format.guess(name, ""), () ->
                     startActivity(new Intent(this, ViewerActivity.class).putExtra("sample", name))));
             gap(content, 7);
         }
@@ -169,11 +169,11 @@ public class MainActivity extends Screen {
         }
     }
     private void about() {
-        StringBuilder help = new StringBuilder("ミルファイル  v1.0.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。\n\n");
+        StringBuilder help = new StringBuilder("ミルファイル  v1.1.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。\n\n");
         for (Format f : Format.values()) {
             if (f != Format.HEX) help.append("■ ").append(f.label).append("\n").append(f.extensions).append("\n\n");
         }
-        help.append("■ その他\n16進数と文字列で表示します。\n\n画像・動画・音声は端末の対応状況によります。Office・電子書籍は本文やセルの簡易表示です。暗号化ファイルには対応していません。大きなファイルは一部のみ表示する場合があります。\n\n履歴には再度開く許可を得られたファイルを最大12件保存します。");
+        help.append("■ その他\n16進数と文字列で表示します。\n\n画像・動画・音声は端末の対応状況によります。Word・Excel・PowerPointは端末内でページに変換します。書式や図表が原本と異なる場合があります。マクロは実行しません。ODF・EPUBは本文やセルの簡易表示です。Typstは単一のUTF-8ファイルをコンパイルし、右上からソースも確認できます。図面はドラッグで移動、3Dはドラッグで回転できます。2本指で拡大・移動します。図面・3D・Officeは32 MiB、Typstは2 MiBまでです。最新のAndroid System WebViewをご利用ください。外部参照や一部の図形・材質は省略されます。暗号化ファイルには対応していません。大きなファイルは一部のみ表示する場合があります。\n\n履歴には再度開く許可を得られたファイルを最大12件保存します。");
         explain("対応形式と使い方", help.toString());
     }
 }

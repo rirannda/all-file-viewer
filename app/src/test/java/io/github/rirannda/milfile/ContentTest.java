@@ -114,4 +114,19 @@ public class ContentTest {
         assertEquals(Collections.singletonList("my table"),GridData.tables(file));
         assertEquals(Arrays.asList("日本","NULL"),GridData.table(file,"my table").rows.get(1));
     }
+
+    @Test public void storedCopyIsReadableAndLeavesOriginalIntact() throws Exception {
+        Document original=zip("docx","word/document.xml","日本語","folder/test.txt","second");
+        byte[] before=Files.readAllBytes(original.file().toPath());
+        File copy=Office.storedCopy(original.file());
+        try (ZipFile parts=new ZipFile(copy)) {
+            assertEquals(2,parts.size());
+            ZipEntry e=parts.getEntry("word/document.xml");
+            assertEquals(ZipEntry.STORED,e.getMethod());
+            try (InputStream in=parts.getInputStream(e)) {
+                assertArrayEquals("日本語".getBytes(StandardCharsets.UTF_8),Document.read(in,20));
+            }
+        }
+        assertArrayEquals(before, Files.readAllBytes(original.file().toPath()));
+    }
 }

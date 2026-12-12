@@ -16,4 +16,27 @@ public class FormatTest {
         assertEquals(Format.PDF, Format.sniff("%PDF-1.7".getBytes(), Format.HEX));
         assertEquals(Format.HEX, Format.sniff(new byte[]{0,1,2}, Format.HEX));
     }
+
+    @Test public void previewFormats() {
+        for (String ext : "doc docm docx xls xlsm xlsx ppt pptm pptx".split(" "))
+            assertEquals(Format.PRINT,Format.guess("test."+ext,""));
+        assertEquals(Format.PRINT,Format.guess("word","application/msword"));
+        assertEquals(Format.TYPST,Format.guess("式.TYP","text/plain"));
+        assertEquals(Format.OFFICE,Format.guess("data.ods","application/zip"));
+        assertEquals(Format.DRAWING,Format.guess("CAD.JWW",""));
+        assertEquals(Format.MODEL,Format.guess("tool.STEP",""));
+        assertEquals(Format.MODEL,Format.sniff("glTF".getBytes(), Format.HEX));
+        assertEquals(Format.DRAWING,Format.sniff("AC1027".getBytes(), Format.HEX));
+        for (Format kind:new Format[]{Format.PRINT,Format.DRAWING,Format.MODEL})
+            assertEquals(kind,Format.sniff("PK\003\004".getBytes(),kind));
+    }
+
+    @Test public void noDuplicateExtensions() {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Format kind:Format.values()) {
+            if (kind.extensions.isEmpty()) continue;
+            for (String ext:kind.extensions.split(" ")) assertTrue(ext, seen.add(ext));
+        }
+        assertEquals(186,seen.size());
+    }
 }

@@ -5,13 +5,17 @@ import java.util.Locale;
 enum Format {
     IMAGE("画像", 0xff3868c1, "jpg jpeg jpe png gif bmp webp heic heif avif wbmp ico dng"),
     SVG("ベクター画像", 0xff3868c1, "svg svgz"),
+    DRAWING("2D図面", 0xff175e93, "dxf dwg dwfx jww jwc sfc p21 sfz p2z icd gbr ger gtl gbl gto gbo gts gbs gm1 drl"),
+    MODEL("3Dモデル", 0xff00776e, "step stp stpz iges igs ifc ifczip skp ipt glb gltf obj stl 3ds fbx"),
     PDF("PDF", 0xffcc4b49, "pdf"),
     AUDIO("音声", 0xff8054c5, "mp3 m4a aac flac wav ogg oga opus amr mid midi rtttl imy"),
     VIDEO("動画", 0xff8054c5, "mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov"),
     MARKDOWN("Markdown", 0xff2769b0, "md markdown mkd"),
     HTML("HTML", 0xffbc591e, "html htm xhtml"),
     TABLE("表", 0xff007b62, "csv tsv"),
-    OFFICE("文書・電子書籍", 0xff3367b8, "docx docm pptx pptm xlsx xlsm odt ods odp epub"),
+    PRINT("Office プレビュー", 0xff3367b8, "doc docx docm xls xlsx xlsm ppt pptx pptm"),
+    TYPST("Typst", 0xff00776e, "typ"),
+    OFFICE("文書・電子書籍", 0xff3367b8, "odt ods odp epub"),
     ARCHIVE("アーカイブ", 0xffa96a12, "zip jar apk apks aab xapk war cbz 7z cb7 tar tgz gz gzip bz2 tbz2 xz txz"),
     DATABASE("SQLite", 0xff007b62, "sqlite sqlite3 db db3"),
     FONT("フォント", 0xff8154ba, "ttf otf ttc"),
@@ -44,6 +48,13 @@ enum Format {
                 if ((" " + type.extensions + " ").contains(" " + ext + " ")) return type;
             }
         }
+        if (mime.equals("application/msword") || mime.equals("application/vnd.ms-excel") ||
+                mime.equals("application/vnd.ms-powerpoint") || mime.startsWith("application/vnd.openxmlformats-officedocument.")) return PRINT;
+        if (mime.equals("text/typst") || mime.equals("application/typst")) return TYPST;
+        if (mime.equals("application/dxf") || mime.equals("image/vnd.dxf") ||
+                mime.equals("image/vnd.dwg") || mime.equals("application/acad")) return DRAWING;
+        if (mime.startsWith("model/gltf") || mime.equals("model/stl") ||
+                mime.equals("model/obj") || mime.equals("model/step")) return MODEL;
         if (mime.equals("image/svg+xml")) return SVG;
         if (mime.startsWith("image/")) return IMAGE;
         if (mime.startsWith("video/")) return VIDEO;
@@ -58,8 +69,13 @@ enum Format {
         String head = new String(data, java.nio.charset.StandardCharsets.ISO_8859_1);
         if (head.startsWith("%PDF-")) return PDF;
         if (head.startsWith("SQLite format 3\0")) return DATABASE;
-        if (head.startsWith("PK\003\004") && suggested != OFFICE) return ARCHIVE;
+        if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL) return ARCHIVE;
         if (head.startsWith("GIF8") || head.startsWith("\211PNG") || head.startsWith("\377\330\377")) return IMAGE;
+        if (suggested == HEX) {
+            if (head.startsWith("glTF") || head.startsWith("Kaydara FBX Binary")) return MODEL;
+            if (head.startsWith("jw_cad(c)data") || head.startsWith("JwwData.") || head.startsWith("AutoCAD Binary DXF")
+                    || head.matches("(?s)^AC10[0-9]{2}.*")) return DRAWING;
+        }
         if (suggested == HEX || suggested == VIDEO) {
             if (head.startsWith("\377\376") || head.startsWith("\376\377")) return TEXT;
             if (!head.isEmpty() && !head.matches("(?s).*[\\x00-\\x08\\x0e-\\x1f].*")

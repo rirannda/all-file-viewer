@@ -23,6 +23,8 @@ public class ViewerActivity extends Screen {
     private Document doc;
     private Format mode;
     private Player player;
+    private LocalPreview preview;
+    private File pages;
     LinearLayout body;
 
     @Override protected void onCreate(Bundle state) {
@@ -59,6 +61,10 @@ public class ViewerActivity extends Screen {
             if (!scratch.mkdir()) throw new IOException();
             if (sample!=null && Arrays.asList(MainActivity.SAMPLES).contains(sample)) {
                 String path = switch (Format.ext(sample)) {
+                    case "dxf" -> "cabin.dxf";
+                    case "glb" -> "cabin.glb";
+                    case "docx" -> "house.docx";
+                    case "typ" -> "house.typ";
                     case "svg" -> "lake.svg";
                     case "csv" -> "budget.csv";
                     default -> "journal.md";
@@ -87,15 +93,25 @@ public class ViewerActivity extends Screen {
         if (files!=null) for (File f:files) f.delete();
         session.delete();
     }
-    private void stopPlayer() {
+    private void closePreview() {
         if (player!=null) { player.close(); player=null; }
+        if (preview!=null) { preview.close(); preview=null; }
+        if (pages!=null) { pages.delete(); pages=null; }
+    }
+    void showPdf(File file) {
+        closePreview();
+        pages=file;
+        load(()->Document.local("preview.pdf", file), pdf->new Pictures(this,pdf).page(0));
+    }
+    private boolean hasSimpleView() {
+        return doc!=null && doc.kind==Format.PRINT && doc.ext().matches("(doc|xls|ppt)[xm]");
     }
     @Override protected void onPause() {
         if (player!=null) player.pause();
         super.onPause();
     }
     @Override protected void onDestroy() {
-        stopPlayer();
+        closePreview();
         generation++;
         if (pending!=null) pending.cancel(true);
         worker.execute(()->clean(scratch));
@@ -122,9 +138,11 @@ public class ViewerActivity extends Screen {
         if (doc==null) return;
         PopupMenu popup = new PopupMenu(this,options);
         popup.getMenu().add("標準表示").setOnMenuItemClickListener(x->{display(doc,doc.kind);return true;});
-        popup.getMenu().add("テキストで表示").setOnMenuItemClickListener(x->{display(doc,Format.TEXT);return true;});
+        if (hasSimpleView()) popup.getMenu().add("本文・セルの簡易表示")
+                .setOnMenuItemClickListener(x->{display(doc,Format.OFFICE);return true;});
+        popup.getMenu().add(doc.kind==Format.TYPST ? "Typst ソースを表示" : "テキストで表示").setOnMenuItemClickListener(x->{display(doc,Format.TEXT);return true;});
         popup.getMenu().add("16進数で表示").setOnMenuItemClickListener(x->{display(doc,Format.HEX);return true;});
-        if (doc.kind==Format.OFFICE) popup.getMenu().add("内部ファイルを表示")
+        if (doc.kind==Format.OFFICE || hasSimpleView()) popup.getMenu().add("内部ファイルを表示")
                 .setOnMenuItemClickListener(x->{display(doc,Format.ARCHIVE);return true;});
         popup.show();
     }
@@ -151,7 +169,7 @@ public class ViewerActivity extends Screen {
         });
     }
     void fail(Throwable error) {
-        stopPlayer();
+        closePreview();
         body.removeAllViews();
         LinearLayout box=column();
         pad(box,24,20);
@@ -167,6 +185,13 @@ public class ViewerActivity extends Screen {
         note.setGravity(Gravity.CENTER);
         box.addView(note);
         gap(box,22);
+        if (mode==Format.PRINT && hasSimpleView()) {
+            box.addView(button("本文・セルの簡易表示",()->display(doc,Format.OFFICE)));
+            gap(box,10);
+        } else if (mode==Format.TYPST) {
+            box.addView(button("Typst ソースを表示",()->display(doc,Format.TEXT)));
+            gap(box,10);
+        }
         if (doc!=null && mode!=Format.HEX) box.addView(button("16進数で確認",()->display(doc, Format.HEX)));
         gap(box,10);
         box.addView(button("戻る",this::back));
@@ -189,13 +214,17 @@ public class ViewerActivity extends Screen {
     private void display(Document opened, Format as) {
         generation++;
         if (pending!=null) pending.cancel(true);
-        stopPlayer();
+        closePreview();
         doc=opened;
         mode=as;
         title.setText(doc.name);
         detail.setText(getString(R.string.detail,as.label,bytes(doc.size)));
         body.removeAllViews();
         switch (as) {
+            case DRAWING: case MODEL: case PRINT: case TYPST:
+                preview=new LocalPreview(this, doc);
+                preview.open();
+                break;
             case IMAGE: case SVG: case PDF: new Pictures(this,doc).page(0); break;
             case AUDIO: case VIDEO:
                 player=new Player(this,doc);
