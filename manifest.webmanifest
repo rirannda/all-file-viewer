@@ -1,0 +1,1 @@
+{"name":"all-file-viewer","short_name":"all-file-viewer","lang":"ja","start_url":"./","scope":"./","display":"standalone","background_color":"#f5f8f9","theme_color":"#00776e","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
