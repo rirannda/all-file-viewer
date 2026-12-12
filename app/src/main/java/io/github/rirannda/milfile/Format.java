@@ -8,7 +8,8 @@ enum Format {
     DRAWING("2D図面", 0xff175e93, "dxf dwg dwfx jww jwc sfc p21 sfz p2z icd gbr ger gtl gbl gto gbo gts gbs gm1 drl"),
     MODEL("3Dモデル", 0xff00776e, "step stp stpz iges igs ifc ifczip skp ipt glb gltf obj stl 3ds fbx"),
     PDF("PDF", 0xffcc4b49, "pdf"),
-    AUDIO("音声", 0xff8054c5, "mp3 m4a aac flac wav ogg oga opus amr mid midi rtttl imy"),
+    MIDI("MIDI", 0xff8054c5, "mid midi"),
+    AUDIO("音声", 0xff8054c5, "mp3 m4a aac flac wav ogg oga opus amr rtttl imy"),
     VIDEO("動画", 0xff8054c5, "mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov"),
     MARKDOWN("Markdown", 0xff2769b0, "md markdown mkd"),
     HTML("HTML", 0xffbc591e, "html htm xhtml"),
@@ -46,7 +47,7 @@ enum Format {
 
     boolean special() {
         return switch (this) {
-            case MAP, SCORE, BOARD, OUTLINE, FAMILY, CALENDAR, CONTACT, FINANCE, ARRAY, TRACE -> true;
+            case MIDI, MAP, SCORE, BOARD, OUTLINE, FAMILY, CALENDAR, CONTACT, FINANCE, ARRAY, TRACE -> true;
             default -> false;
         };
     }
@@ -75,6 +76,7 @@ enum Format {
         if (mime.equals("image/svg+xml")) return SVG;
         if (mime.startsWith("image/")) return IMAGE;
         if (mime.startsWith("video/")) return VIDEO;
+        if (mime.equals("audio/midi") || mime.equals("audio/x-midi") || mime.equals("audio/mid")) return MIDI;
         if (mime.startsWith("audio/")) return AUDIO;
         if (mime.equals("application/pdf")) return PDF;
         if (mime.equals("application/zip")) return ARCHIVE;
@@ -88,6 +90,7 @@ enum Format {
         if ((suggested == VIDEO || suggested == TEXT) && data.length >= 377 &&
                 data[0] == 0x47 && data[188] == 0x47 && data[376] == 0x47 &&
                 head.matches("(?s).*[\\x00-\\x08\\x0e-\\x1f].*")) return VIDEO;
+        if (head.startsWith("MThd")) return MIDI;
         if (head.startsWith("%PDF-")) return PDF;
         if (head.startsWith("SQLite format 3\0")) return DATABASE;
         if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL &&

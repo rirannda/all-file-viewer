@@ -60,7 +60,7 @@ def package(tmp, archive, output):
     # the test files or adding items to the home screen.
     examples = []
     for source in ("documents/house.doc", "documents/house.odt", "text/milfile.gpx",
-                   "scores/morning.mxl", "games/opening.kif", "science/light.npz"):
+                   "scores/morning.mxl", "games/opening.kif", "science/light.npz", "audio/notes.mid"):
         file = "house" + Path(source).suffix
         examples.append(shutil.copyfile(SOURCE.parent / "samples" / source,
                                         resources / "dist" / "demo" / file))

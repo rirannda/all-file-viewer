@@ -1127,3 +1127,7 @@ Dual licenced under the MIT license or GPLv3. See https://raw.github.com/Stuk/js
 JSZip uses the library pako released under the MIT license :
 https://github.com/nodeca/pako/blob/main/LICENSE
 */
+
+WebAudio TinySynth 1.1.3 by Tatsuya Shinyagaito
+https://github.com/g200kg/webaudio-tinysynth
+Licensed under the Apache License, Version 2.0, reproduced above.

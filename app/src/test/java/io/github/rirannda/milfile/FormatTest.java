@@ -44,7 +44,9 @@ public class FormatTest {
                 count++;
             }
         }
-        assertEquals(41,count);
+        assertEquals(43,count);
+        assertEquals(Format.MIDI,Format.guess("music","audio/midi"));
+        assertEquals(Format.MIDI,Format.sniff("MThd".getBytes(),Format.HEX));
         for (String ext:"kmz xmind mxl npz".split(" ")) {
             Format kind=Format.guess("test."+ext,"application/zip");
             assertTrue(kind.special());

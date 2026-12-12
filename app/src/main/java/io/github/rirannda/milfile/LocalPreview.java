@@ -73,6 +73,7 @@ final class LocalPreview implements AutoCloseable {
             });
             activity.body.addView(view, Screen.F, Screen.F);
             String ext = doc.kind == Format.TYPST ? "typ" : doc.ext();
+            if (doc.kind == Format.MIDI && !ext.equals("midi")) ext = "mid";
             if (!ext.matches("[a-z0-9]{1,8}")) ext = "";
             String page = print ? "/print.html" : doc.kind.special() ? "/special.html" : "/index.html" + (legacy ? "?cpu" : "");
             view.loadUrl(ORIGIN + page + "#" + ext);
@@ -158,6 +159,11 @@ final class LocalPreview implements AutoCloseable {
         }
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                 Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+    }
+
+    void pauseMidi() {
+        if (view != null && doc.kind == Format.MIDI)
+            view.evaluateJavascript("window.dispatchEvent(new Event('afv-pause'))", null);
     }
 
     @Override public void close() {

@@ -107,3 +107,35 @@ test('ODT styles, embedded image, merged cells, page break and local-only resour
   assert.throws(()=>odtReader.read(fixture('','<!DOCTYPE doc>')),/doctype/)
   assert.throws(()=>odtReader.read(fixture('<text:p>'+'<text:s text:c="4096"/>'.repeat(1024)+'</text:p>')),/limit/)
 })
+
+import {readMidi,atPosition,MidiError} from './midi-file.js'
+test('MIDI timing, running status, tempo changes, percussion and seek',()=>{
+  const notes=readMidi(readFileSync('../samples/audio/notes.mid'))
+  assert.equal(notes.duration,2)
+  assert.deepEqual(notes.notes.map(n=>n.start),[0,.5,1,1.5])
+  assert.deepEqual(atPosition(notes.messages,.75).restore,[[144,76,75]])
+  const song=readMidi(readFileSync('../samples/audio/notes.midi'))
+  assert.equal(song.tracks,5)
+  assert.equal(song.changes,1)
+  assert.equal(song.bpm,112)
+  assert.ok(Math.abs(song.duration-16*(60/112+60/124))<.001)
+  assert.deepEqual(song.channels,[0,1,2,9])
+  assert.deepEqual(atPosition(song.messages,1).restore.slice(0,3),[[192,0,0],[193,24,0],[194,32,0]])
+  const track=[0,144,60,90,0,64,90,96,60,0,0,64,0,0,255,47,0]
+  const running=readMidi(Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,0,96,77,84,114,107,0,0,0,track.length,...track]))
+  assert.equal(running.format,0)
+  assert.equal(running.duration,.5)
+  assert.deepEqual(running.notes.map(n=>n.key),[60,64])
+  const sustain=[[176,64,127],[144,60,90],[128,60,0],[176,64,0]].map((msg,time)=>({msg,time}))
+  assert.deepEqual(atPosition(sustain,2.5).restore,sustain.slice(0,3).map(e=>e.msg))
+  assert.deepEqual(atPosition(sustain,3.5).restore,[[176,64,0]])
+})
+test('MIDI rejects truncated tracks, invalid VLQs and unsupported patterns',()=>{
+  const b=readFileSync('../samples/audio/notes.mid')
+  for(let i=0;i<b.length;i++)assert.throws(()=>readMidi(b.subarray(0,i)),MidiError)
+  for(const [at,data] of [[9,[2]],[22,[255,255,255,255]],[23,[1]],[24,[255]],[12,[0,0]]]){
+    const copy=Buffer.from(b)
+    copy.set(data,at)
+    assert.throws(()=>readMidi(copy),MidiError)
+  }
+})

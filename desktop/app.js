@@ -173,6 +173,7 @@ async function openFile(file,as='auto'){
     select(choices,as,m=>openFile(file,m),mode)
     const show=as==='auto'?kind:as.toUpperCase()
     switch(show){
+      case 'MIDI': await showFrame({...ui,ext:ext==='midi'?'midi':'mid'},true);break
       case 'MAP': case 'SCORE': case 'BOARD': case 'OUTLINE': case 'FAMILY': case 'CALENDAR': case 'CONTACT': case 'FINANCE': case 'ARRAY': case 'TRACE':
         await showFrame(ui,true);break
       case 'DRAWING': case 'MODEL': await showFrame(ui);break

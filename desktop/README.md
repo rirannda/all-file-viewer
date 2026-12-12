@@ -5,7 +5,7 @@
 ## 構成
 
 - `ui/` が HTML・CSS・アイコン、`app.js` が選択画面と表示の切り替えを担当します。ファイル、アーカイブ内部の項目、サンプルのいずれも Web の File として扱います。表示を切り替える際に Worker、オブジェクト URL、イベントリスナーを解放します。
-- `build.mjs` は Android の Format.java から拡張子一覧を生成し、共通の表示処理を組み込みます。組み込み画像やドキュメントは固定の9件です。パッケージ検査時だけ DOC・ODT・GPX・MXL・KIF・NPZ を追加してファイル選択のテストを行います。`dist/` は生成物です。
+- `build.mjs` は Android の Format.java から拡張子一覧を生成し、共通の表示処理を組み込みます。組み込み画像やドキュメントは固定の9件です。パッケージ検査時だけ DOC・ODT・GPX・MXL・KIF・NPZ・MID を追加してファイル選択のテストを行います。`dist/` は生成物です。
 - `renderers.js` から PDF.js、Office・Typst の変換 Worker、同一オリジンの図面・3D フレーム、libarchive.js、sql.js を利用します。CAD への入力は `frame.js` 経由で送ります。入力ファイルのパスを URL として参照しません。
 - `highlight.js` は Web Worker で言語別の構文色分けを行います。DOMPurify で span と class に絞り、文字列の一致を確認してから適用します。対応外の言語、26万文字を超えるソースや時間切れでは原文を表示します。拡張子と MIME の判定は `helpers.js` にあります。
 - `sw.js` は HTTPS で使用します。対象はビルド時のファイル一覧にあるアプリ資産です。「オフライン用に保存」で必要なものをまとめて取得できます。閲覧した文書はキャッシュの対象外です。iOS ではホーム画面から起動した後に保存し、機内モードで再起動して確かめます。空き容量不足などで OS がキャッシュを削除する場合があります。
@@ -34,13 +34,13 @@ Windows x64 または Linux x64 の各環境で `desktop/` から実行します
 python3 package.py --output ../artifacts
 ```
 
-Electron 43.9.2 の公式 ZIP をダウンロードし SHA-256 を照合します。既存の ZIP は `--electron-zip` で指定できます。アプリを組み立てて起動し、Python ハイライト、CSV、DXF、GLB、PDF、DOCX、DOC、ODT、Typst、GPX、MXL、KIF、NPZ の13サンプルを順に開き、結果を検査してからアーカイブと SHA-256 を作ります。Windows 版は ZIP をすべて展開してください。Linux 版は GTK 3・NSS 等と非特権ユーザー名前空間が必要です。サンドボックスを無効化する起動オプションは使いません。
+Electron 43.9.2 の公式 ZIP をダウンロードし SHA-256 を照合します。既存の ZIP は `--electron-zip` で指定できます。アプリを組み立てて起動し、Python ハイライト、CSV、DXF、GLB、PDF、DOCX、DOC、ODT、Typst、GPX、MXL、KIF、NPZ、MID の14サンプルを順に開き、結果を検査してからアーカイブと SHA-256 を作ります。Windows 版は ZIP をすべて展開してください。Linux 版は GTK 3・NSS 等と非特権ユーザー名前空間が必要です。サンドボックスを無効化する起動オプションは使いません。
 
-ビルド後、リポジトリ直下で `python3 tools/check-special.py` を実行すると、Chromium のスマホ幅で41形式を開き、描画と操作、壊れたファイルのエラー表示を確認できます。Python Playwright と Chromium が必要です。環境変数 `CHROMIUM` で実行ファイルの場所を指定できます。
+ビルド後、リポジトリ直下で `python3 tools/check-special.py` を実行すると、Chromium のスマホ幅で43形式を開き、MIDI の出力信号、描画と操作、壊れたファイルのエラー表示を確認できます。Python Playwright と Chromium が必要です。環境変数 `CHROMIUM` で実行ファイルの場所を指定できます。
 
 ## 対応範囲
 
-拡張子の判定と地図・楽譜・棋譜などの専用表示、図面・3D・Office・Typst の処理は Android と共有します。利用できる画像、動画、音声、フォントの種類は OS やブラウザーによって異なります。PWA は新しい Safari と WebAssembly が前提です。特に大きいファイルでは端末メモリの制約を受けます。
+拡張子の判定と地図・楽譜・棋譜・MIDI などの専用表示、図面・3D・Office・Typst の処理は Android と共有します。利用できる画像、動画、音声、フォントの種類は OS やブラウザーによって異なります。PWA は新しい Safari と WebAssembly が前提です。特に大きいファイルでは端末メモリの制約を受けます。
 
 - Office は PDF プレビューと、ZIP ベースなら内部ファイルの表示に対応。ODT はページ表示と本文の簡易表示を切り替えられます。ODS・ODP は段落、EPUB は書庫内の本文を簡易抽出します。Android 固有の OOXML のセル表示や最近のファイル一覧はありません。
 - テキストは先頭 1 MiB、CSV・TSV と SQLite は最大1,000行・64列・16,000セルを目安にします。通常の PDF は128 MiB、画像96 MiB、SVG は展開後4 MiB、SQLite は64 MiB、フォントは32 MiBまでです。

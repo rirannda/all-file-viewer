@@ -4,18 +4,24 @@
 
 ## ダウンロードと起動
 
-| 環境 | v1.3.0 | 使い方 |
+| 環境 | v1.3.1 | 使い方 |
 | --- | --- | --- |
-| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.0/all-file-viewer-1.3.0-android.apk) | 旧版から上書き更新できます |
-| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.0/all-file-viewer-1.3.0-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
-| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.0/all-file-viewer-1.3.0-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
+| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-android.apk) | 旧版から上書き更新できます |
+| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
+| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
 | iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
 
-[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全222拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.0/all-file-viewer-1.3.0-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
+[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全222拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.1/all-file-viewer-1.3.1-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
 
 PC 版は Electron を含むポータブル版で、アプリ固有のコード署名はありません。Linux は GTK 3・NSS・ユーザー名前空間を利用できるデスクトップ環境向けです。起動できない環境では Web 版をお使いください。PC ではドラッグ＆ドロップ、Ctrl + O、複数ファイル選択も使えます。
 
 iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約53 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
+
+## MIDI を聴く
+
+v1.3.1 から Android・Windows・Linux・Web で同じ内蔵音源を使います。[試聴用の Morning Walk](samples/audio/notes.midi) または [短い音階](samples/audio/notes.mid) を保存し、アプリで開いて「再生」を押してください。音の並びをタップして移動でき、音量・速度（0.5〜2倍）・リピートも変更できます。外部音源の取得や MIDI 機器の接続は不要です。
+
+標準 MIDI ファイル（SMF）のフォーマット 0・1 に対応します。フォーマット 2、機器固有の SysEx、外部音源の音色は再現できません。内蔵の合成音で演奏するため、専用機器の音とは異なります。32 MiB、1,024トラック、35万イベント、12時間が上限で、極端に密なデータは制限します。
 
 ## v1.3.0 で追加した表示
 
@@ -58,7 +64,8 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 | Office | doc docx docm xls xlsx xlsm ppt pptx pptm | ページプレビュー。OOXML は本文・セルの簡易表示にも切り替え可能 |
 | Typst | typ | UTF-8 のソースを端末内でコンパイルし数式や計算結果を含めて表示 |
 | PDF | pdf | ページ単位の描画、回転、ページ移動 |
-| 音声 | mp3 m4a aac flac wav ogg oga opus amr mid midi rtttl imy | 再生、一時停止、シーク |
+| MIDI | mid midi | 内蔵音源、音符の表示、再生・一時停止・シーク・速度・リピート |
+| 音声 | mp3 m4a aac flac wav ogg oga opus amr rtttl imy | 再生、一時停止、シーク |
 | 動画 | mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov | 再生、一時停止、シーク |
 | OpenDocument テキスト | odt | ページ表示、本文の簡易表示。表の結合セル、埋め込み PNG・JPEG、基本的な見出し・段落・ヘッダー・フッターに対応 |
 | 文書 | odp epub | 本文・スライドのテキストを抽出。EPUB は目次順ではなく書籍の指定した読み順に対応 |

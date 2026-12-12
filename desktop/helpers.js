@@ -5,6 +5,7 @@ export function detect(formats,file,bytes){
   const ext=extension(file.name)
   const kind=Object.keys(formats).find(k=>formats[k].list.includes(ext))
   const raw=new TextDecoder('latin1').decode(bytes)
+  if(raw.startsWith('MThd')||(!kind&&['audio/midi','audio/mid','audio/x-midi'].includes(file.type)))return 'MIDI'
   if(raw.startsWith('%PDF-'))return 'PDF'
   if(raw.startsWith('SQLite format 3\0'))return 'DATABASE'
   if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'

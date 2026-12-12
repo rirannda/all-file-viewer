@@ -12,7 +12,7 @@ dist = root / "desktop" / "dist"
 catalog = json.loads((dist / "formats.json").read_text(encoding="utf8"))
 fixtures = {p.suffix[1:]: p for p in (root / "samples").glob("*/*") if p.is_file()}
 selectors = {
-    "MAP": ".track polyline", "SCORE": ".score svg", "BOARD": ".board .tile, .board circle",
+    "MIDI": ".player .timeline", "MAP": ".track polyline", "SCORE": ".score svg", "BOARD": ".board .tile, .board circle",
     "OUTLINE": "summary", "FAMILY": ".panel button", "CALENDAR": ".event",
     "CONTACT": ".cards dl", "FINANCE": "tbody tr", "ARRAY": "canvas", "TRACE": "svg",
 }
@@ -30,7 +30,30 @@ def check_interactions(frame, ext):
     def click(text):
         frame.get_by_text(text, exact=True).click()
 
-    if ext == "gpx":
+    if ext in ("mid", "midi"):
+        control = frame.locator(".play")
+        control.click()
+        frame.get_by_text("再生中", exact=True).wait_for()
+        assert control.evaluate("""async () => {
+            const samples = new Float32Array(probe.fftSize)
+            for (let i = 0; i < 60; i++) {
+                await new Promise(resolve => setTimeout(resolve, 20))
+                probe.getFloatTimeDomainData(samples)
+                if (samples.some(v => Math.abs(v) > 0.001)) return true
+            }
+            return false
+        }""")
+        control.click()
+        frame.get_by_text("一時停止", exact=True).wait_for()
+        assert control.evaluate("() => probe.context.state === 'suspended'")
+        frame.locator(".roll canvas").click()
+        slider = frame.locator(".timeline")
+        assert abs(float(slider.input_value()) - float(slider.get_attribute("max")) / 2) < .05
+        control.click()
+        frame.get_by_text("再生中", exact=True).wait_for()
+        control.evaluate("() => window.dispatchEvent(new Event('afv-pause'))")
+        frame.get_by_text("一時停止", exact=True).wait_for()
+    elif ext == "gpx":
         assert "km" in frame.locator(".stats").inner_text()
         click("＋")
         assert frame.locator(".bar strong").inner_text() == "150%"
@@ -76,6 +99,16 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Local) as server, sync_pl
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(("http://127.0.0.1:", "blob:", "data:")) else None)
+    # Tap the compressor output in the test process only, without a physical speaker.
+    page.add_init_script("""
+        const compressor = AudioContext.prototype.createDynamicsCompressor
+        AudioContext.prototype.createDynamicsCompressor = function() {
+            const node = compressor.call(this)
+            window.probe = this.createAnalyser()
+            node.connect(window.probe)
+            return node
+        }
+    """)
     page.goto(f"http://127.0.0.1:{server.server_port}/")
     for kind, selector in selectors.items():
         for ext in catalog[kind]["list"]:
@@ -96,7 +129,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Local) as server, sync_pl
                 errors.append(ext)
             page.locator("#back").click()
             page.locator("#home").wait_for()
-    for ext, data in [("npy", b"invalid"), ("kml", b"<oops>"), ("mxl", b"PK\x03\x04")]:
+    for ext, data in [("mid", b"MThd"), ("npy", b"invalid"), ("kml", b"<oops>"), ("mxl", b"PK\x03\x04")]:
         page.set_input_files("#picker", {"name": "broken." + ext, "mimeType": "application/octet-stream", "buffer": data})
         page.frame_locator("iframe").locator("body[data-state=error]").wait_for()
         page.locator("#back").click()

@@ -39,3 +39,17 @@ details,summary{padding:4px 0}summary{cursor:pointer;color:#00675d;font-weight:6
 .heat{display:block;width:100%;margin:auto;image-rendering:pixelated;background:#152631}
 .gradient{height:8px;border-radius:5px;flex:1}.score{min-width:580px;padding:12px;color:#142932}
 @media(max-width:500px){.stats div{padding:8px;min-width:76px}.stats small{font-size:12px}.stats strong{font-size:16px}header{margin-bottom:9px}main{padding-top:11px}th,td{padding:8px}.game button{font-size:14px}}
+.player{max-width:760px;margin:0 auto 12px}
+.midi-head,.times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:14px}
+.midi-head{background:#13323b;color:#bfeae4;padding:12px 16px 3px;font-weight:600}
+.roll{overflow:hidden;background:#13323b;position:relative;cursor:pointer;padding:10px 0}
+.roll canvas{display:block;width:100%;height:clamp(160px,26vh,280px)}
+.roll i{position:absolute;top:8px;bottom:8px;transform:translateX(-50%);width:3px;background:white;box-shadow:0 0 10px #fff9;pointer-events:none}
+.timeline{display:block;width:100%;margin:0;cursor:pointer}
+.times{margin:-3px 0 18px;color:#486571}
+.player .bar{justify-content:center;gap:10px}
+.player .bar:last-child{margin:18px auto 0;max-width:450px;color:#526b75}
+.player button{min-height:44px;min-width:22%;font-size:14px;padding:8px}
+.player .play{font-size:16px;min-width:32%;background:#00776e;color:white;border-color:#00776e}
+.player .play:before{content:"▶";margin-right:7px;font-size:13px}
+.player .playing:before{content:"Ⅱ";font-weight:800}

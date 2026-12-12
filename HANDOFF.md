@@ -5,7 +5,7 @@
 > GitHub の rirannda/all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
 
 - [リポジトリ](https://github.com/rirannda/all-file-viewer) ・ [リリース](https://github.com/rirannda/all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/all-file-viewer/tree/main/samples)
-- ここでの実装基準は v1.3.0、versionCode 5。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
+- ここでの実装基準は v1.3.1、versionCode 6。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
 - 新しい環境では `git clone https://github.com/rirannda/all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
 
 ## PC・Web とリリースの流れ
@@ -14,6 +14,12 @@
 - リポジトリは rirannda/all-file-viewer に移動済みです。Pages のパスは /all-file-viewer/ です。Android の上書き更新のため、従来のパッケージ ID と署名鍵を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
 - v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
 - 次回の確認候補は iOS の Safari とインストールした PWA でのファイル選択、ページ移動、オフラインでの再起動、実機 Android での長い Office 文書と Typst です。Windows・Linux は Electron の更新時に公式 SHA-256 とアプリ起動を再検証します。
+
+## v1.3.1 の MIDI プレーヤー
+
+- 既存の mid と midi を専用の MIDI 分類へ移しました。全222拡張子のうち専用プレビューは43拡張子です。拡張子のない入力でも MThd ヘッダーや対応 MIME を使って判定します。
+- [midi-file.js](preview/midi-file.js) が SMF 0・1 を読み、トラック統合・テンポ変更・シーク時の状態復元を担当します。ファイルから受け取るシステムメッセージを外部機器へ送る機能はありません。[midi.js](preview/midi.js) はユーザーの再生操作で WebAudio TinySynth を起動します。アプリを離れたときに Android は afv-pause イベント、ブラウザーでは visibilitychange で一時停止します。
+- preview の npm test ではテンポ、ランニングステータス、ペダル、破損データ等を検査します。desktop のビルド後に tools/check-special.py で両サンプルの音声信号と一時停止・シークを検査します。実機では特に着信、画面消灯、イヤホンの切り替え、バックグラウンド移行後の音を確認してください。
 
 ## v1.3.0 の専用プレビュー
 
@@ -114,7 +120,7 @@ bt="$ANDROID_HOME/build-tools/35.0.0"
 4. desktop/package.json、ロックファイル、desktop/ui/index.html とドキュメントのバージョンも更新します。生成物を確認してからソースをコミットし、main の最新履歴と整合することを確認して push します。新バージョンの例を示します。
 
 ```sh
-V=1.3.0
+V=1.3.1
 out="$(mktemp -d)"
 cp "$apk" "$out/all-file-viewer-$V-android.apk"
 git archive --format=zip -o "$out/all-file-viewer-$V-samples.zip" HEAD samples

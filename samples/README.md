@@ -10,7 +10,7 @@
 | [tables](tables/) | Excel、ODS、CSV、TSV。ブックは「面積」と「費用」の2シート |
 | [archives](archives/) | ZIP・7z・TAR 系、圧縮単体、コミック、アプリ用コンテナなど。Android 形式は専用の空アプリから生成。実行コードや権限はありません |
 | [images](images/) | 家と湖の画像、アニメーション GIF、SVG、圧縮 SVG など。DNG は合成したリニアグレースケールのデータです |
-| [audio](audio/) ・ [video](video/) | 短い音階、着信音の記述、日の出の動画。再生可否は端末のコーデックに依存します |
+| [audio](audio/) ・ [video](video/) | [4音のMIDI](audio/notes.mid)、[5トラックのオリジナル曲 Morning Walk](audio/notes.midi)、着信音の記述、日の出の動画。MIDI は途中のテンポ変更やドラムも確認できます。再生可否は端末のコーデックに依存します |
 | [databases](databases/) ・ [fonts](fonts/) | SQLite の area テーブル、TTF・OTF・TTC の書体見本 |
 | [maps](maps/) ・ [text](text/) | 架空の散歩道を複数形式で記録。GPX・KML は text にあります。標高グラフと拡大を確認できます |
 | [games](games/) | 将棋・チェス・囲碁。KIF/PGN は14手、SGF は9路盤の12手。SFEN・FEN は局面のみ |

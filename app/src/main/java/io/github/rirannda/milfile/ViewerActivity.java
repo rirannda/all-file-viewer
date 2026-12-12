@@ -108,6 +108,7 @@ public class ViewerActivity extends Screen {
     }
     @Override protected void onPause() {
         if (player!=null) player.pause();
+        if (preview!=null) preview.pauseMidi();
         super.onPause();
     }
     @Override protected void onDestroy() {
@@ -221,7 +222,7 @@ public class ViewerActivity extends Screen {
         detail.setText(getString(R.string.detail,as.label,bytes(doc.size)));
         body.removeAllViews();
         switch (as) {
-            case MAP: case SCORE: case BOARD: case OUTLINE: case FAMILY: case CALENDAR: case CONTACT: case FINANCE: case ARRAY: case TRACE:
+            case MIDI: case MAP: case SCORE: case BOARD: case OUTLINE: case FAMILY: case CALENDAR: case CONTACT: case FINANCE: case ARRAY: case TRACE:
             case DRAWING: case MODEL: case PRINT: case TYPST:
                 preview=new LocalPreview(this, doc);
                 preview.open();

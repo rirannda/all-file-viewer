@@ -75,7 +75,7 @@ async function smoke(){
   const passed=[]
   for(const [ext,selector] of [['py','pre .hljs-number'],['csv','table td'],['dxf','frame'],['glb','frame'],
     ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas'],
-    ['gpx','special'],['mxl','special'],['kif','special'],['npz','special']]){
+    ['gpx','special'],['mxl','special'],['kif','special'],['npz','special'],['mid','special']]){
     if(ext==='odt'||ext==='doc'||selector==='special'){
       const response=await fetch('demo/house.'+ext)
       if(!response.ok)throw Error('Missing fixture: '+ext)
