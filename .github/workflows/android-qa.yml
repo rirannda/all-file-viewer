@@ -1,0 +1,44 @@
+name: Android release checks
+on:
+  push:
+    branches: ['qa/v1.3.2']
+    paths: ['qa/android/**', '.github/workflows/android-qa.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3ce009952bdbf4db2f97208426a77b0169183c1b
+          path: desktop/dist
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b3013f09359431e427c47853d148dfa793e7fa34
+          path: release
+          persist-credentials: false
+      - name: Test Android 15 emulator
+        run: bash qa/android/check.sh 2>&1 |tee job.log
+        shell: bash
+      - if: always()
+        shell: bash
+        run: |
+          echo "::notice::$(tail -c 650 job.log |tr '\n' ' ')"
+          if test -f emu.log; then echo "::notice::$(tail -c 300 emu.log|tr '\n' ' ')"; fi
+          adb logcat -d AndroidRuntime:E '*:S' | tail -18 |tee errors.log || true
+          if test -s errors.log; then echo "::notice::$(tail -c 750 errors.log|tr '\n' ' ')"; fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-results
+          path: |
+            android.log
+            job.log
+            emu.log
+            errors.log
