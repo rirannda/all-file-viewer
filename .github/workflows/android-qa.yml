@@ -7,7 +7,13 @@ permissions:
   contents: read
 jobs:
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 30]
     runs-on: ubuntu-24.04
+    env:
+      API: ${{ matrix.api }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -23,7 +29,13 @@ jobs:
           ref: b3013f09359431e427c47853d148dfa793e7fa34
           path: release
           persist-credentials: false
-      - name: Test Android 15 emulator
+      - name: Prepare supplemental media
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Test Android emulator
         run: bash qa/android/check.sh 2>&1 |tee job.log
         shell: bash
       - if: always()
@@ -35,7 +47,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: android-results
+          name: android-results-${{ matrix.api }}
           path: |
             android.log
             job.log

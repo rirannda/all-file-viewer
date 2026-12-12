@@ -8,6 +8,12 @@ platform=$sdk/platforms/android-35/android.jar
 d=$1
 mkdir -p "$d"/{classes,dex}
 python3 qa/fixtures.py "$d/assets"
+for pair in libx264:aac mpeg2video:mp2; do
+  name=extraAVC
+  if [ "$pair" = mpeg2video:mp2 ]; then name=extraMPEG2; fi
+  ffmpeg -v error -i samples/video/sun.ts -i samples/audio/notes.wav -map 0:v -map 1:a \
+    -c:v "${pair%:*}" -g 12 -c:a "${pair#*:}" -ar 48000 -f mpegts "$d/assets/$name.ts"
+done
 javac -source 8 -target 8 -cp "$platform" -d "$d/classes" qa/android/*.java
 "$bt/d8" --min-api 26 --lib "$platform" --output "$d/dex" "$d"/classes/local/viewerqa/*.class
 "$bt/aapt" package -f -M qa/android/AndroidManifest.xml -A "$d/assets" -I "$platform" -F "$d/test.apk"

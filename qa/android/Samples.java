@@ -12,7 +12,7 @@ public class Samples extends ContentProvider {
     public String getType(Uri uri){return "application/octet-stream";}
     File file(Uri uri) throws IOException {
         String name=uri.getLastPathSegment();
-        if(name==null||!name.matches("check\\.[a-z0-9]+"))throw new FileNotFoundException();
+        if(name==null||!name.matches("(check|extraAVC|extraMPEG2)\\.[a-z0-9]+"))throw new FileNotFoundException();
         File out=new File(getContext().getCacheDir(),name);
         if(!out.exists()){
             try(InputStream in=getContext().getAssets().open(name);OutputStream s=new FileOutputStream(out)){

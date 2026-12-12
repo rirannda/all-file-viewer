@@ -95,6 +95,7 @@ public class Run extends Instrumentation {
         if(total<=0)return "FAIL duration "+total;
         CountDownLatch latch=new CountDownLatch(1);
         ui(()->{
+            if(media.isPlaying())((View)field(player,"play")).performClick();
             media.setOnSeekCompleteListener(p->latch.countDown());
             SeekBar seek=(SeekBar)field(player,"seek");
             Bundle args=new Bundle();
@@ -103,11 +104,15 @@ public class Run extends Instrumentation {
             return true;
         });
         if(!latch.await(3500,TimeUnit.MILLISECONDS))return "FAIL seek timeout";
-        return "PASS "+w+"x"+h+" seek "+ui(()->media.getCurrentPosition())+" duration "+total;
+        Thread.sleep(250);
+        int landing=ui(()->media.getCurrentPosition());
+        String precise=Math.abs(landing-1500)<=150?"exact":"approximate";
+        return "PASS "+w+"x"+h+" seek "+landing+" "+precise+" duration "+total;
     }
     private String check(String ext) throws Exception{
         String pkg="io.github.rirannda.milfile";
-        Intent request=new Intent(Intent.ACTION_VIEW,Uri.parse("content://local.viewerqa.samples/check."+ext));
+        String file=ext.startsWith("extra")?ext+".ts":"check."+ext;
+        Intent request=new Intent(Intent.ACTION_VIEW,Uri.parse("content://local.viewerqa.samples/"+file));
         request.setClassName(pkg,pkg+".ViewerActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity a=startActivitySync(request);
         try{
@@ -154,6 +159,9 @@ public class Run extends Instrumentation {
             while(it.hasNext()){
                 String ext=it.next();
                 log("START "+ext);
+                try{log(ext+" "+check(ext));}catch(Throwable t){log(ext+" FAIL "+t);}
+            }
+            for(String ext:new String[]{"extraAVC","extraMPEG2"}){
                 try{log(ext+" "+check(ext));}catch(Throwable t){log(ext+" FAIL "+t);}
             }
             finish(Activity.RESULT_OK,new Bundle());

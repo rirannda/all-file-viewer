@@ -39,12 +39,15 @@ python3 - <<'PY'
 import re
 from pathlib import Path
 s=Path('android.log').read_text()
-passed=re.findall(r'QA (\w+) PASS',s)
-fail=re.findall(r'QA (\w+) FAIL',s)
+passed=re.findall(r'QA (?!extra)(\w+) PASS',s)
+fail=re.findall(r'QA (?!extra)(\w+) FAIL',s)
 print(f"::notice::Android {len(passed)}/51. Failed {fail}. Passed {passed}")
 for k in ('wbmp','heic','heif','ts'):
     print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:220])
-for k in fail[:4]:
+print('::notice::Seek positions (ms) '+str(re.findall(r'QA (\w+) PASS 400x240 seek ([-0-9]+)',s)))
+for k in ('extraAVC','extraMPEG2'):
+    print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:200])
+for k in fail[:1]:
     print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:220])
 assert len(set(passed))==51
 PY
