@@ -1,12 +1,19 @@
-# ミルファイル 開発引き継ぎ
+# all-file-viewer 開発引き継ぎ
 
 ## 別のチャットで最初に伝えること
 
-> GitHub の rirannda/android-all-file-viewer にある Android 用ファイルビューア「ミルファイル」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、アプリに同梱する見本は7件だけです。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
+> GitHub の rirannda/android-all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
 
 - [リポジトリ](https://github.com/rirannda/android-all-file-viewer) ・ [リリース](https://github.com/rirannda/android-all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/android-all-file-viewer/tree/main/samples)
-- ここでの実装基準は v1.1.0、versionCode 2。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
+- ここでの実装基準は v1.2.0、versionCode 3。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
 - 新しい環境では `git clone https://github.com/rirannda/android-all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
+
+## PC・Web とリリースの流れ
+
+- [desktop/README.md](desktop/README.md) に Windows・Linux と iOS（Safari の PWA）の実装、検証、ビルド手順があります。iOS 用の署名済み IPA や Xcode プロジェクトはありません。配布先は [GitHub Releases](https://github.com/rirannda/android-all-file-viewer/releases) と [GitHub Pages](https://rirannda.github.io/android-all-file-viewer/) です。公開先の変更を依頼されていない限り GitHub を使います。
+- 旧版のリンクと Android 更新を維持するため、リポジトリ名、パッケージ ID、署名関連の名前を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
+- v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/android-all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
+- 次回の確認候補は iOS の Safari とインストールした PWA でのファイル選択、ページ移動、オフラインでの再起動、実機 Android での長い Office 文書と Typst です。Windows・Linux は Electron の更新時に公式 SHA-256 とアプリ起動を再検証します。
 
 ## コードを探す
 
@@ -17,6 +24,7 @@ Java の起点は [app/src/main/java/io/github/rirannda/milfile](app/src/main/ja
 | MainActivity.java、Screen.java | ホーム画面、ファイル選択、最大12件の履歴、説明、共通 UI。内蔵サンプルの表示名と順序は MainActivity.SAMPLES と表示ループ |
 | ViewerActivity.java | ACTION_VIEW / SEND、内蔵サンプルの実ファイル名、表示切替、戻る、アーカイブの親子、読み込みのキャンセル。世代が古い結果を画面に戻さない |
 | Format.java、Document.java | 拡張子・MIME・先頭バイトの判定。通常は選択した内容をアプリ専用キャッシュのランダムな名前にコピー。ZIP ベースの形式は sniff の条件に注意 |
+| Syntax.java | Android のソース表示。最大262,144文字・12,000スパン。テキスト選択と検索を維持。PC・Web は desktop/highlight.js で言語を追加 |
 | ReaderView.java、TextData.java、GridData.java、Office.java | テキスト、文字コード、表、SQLite、本文の抽出、旧 WebView 用の OOXML 展開。Office.java は簡易表示にも使用 |
 | Pictures.java、Player.java、Archives.java | PDF のページ描画、画像、音声・動画、圧縮ファイル。アーカイブ項目名を出力先パスに使わない |
 | LocalPreview.java | 固定の HTTPS オリジンで同梱資産と選択された1件だけを WebView に供給。外部通信・ファイル URL・任意の画面遷移を拒否。PDF だけを小分けに受信し、Pictures に渡す |
@@ -60,7 +68,7 @@ git diff --stat
 3. 新しい Android System WebView で面積計算の .typ を開き、数式と 63.2 m²、ソース表示を確認します。閉じ括弧を欠いた文書や外部ファイル参照に対するエラーと復帰も確認します。
 4. 未知形式、ZIP 内ファイル、文字コード変更、ファイル選択や共有、画面回転、長い処理中の「戻る」、履歴の消去も確認します。Android のテストは [app/src/test](app/src/test/) にあります。
 
-追加の形式は Format.java と画面の分岐、サンプル、README の拡張子表、FormatTest の件数をセットで更新します。tools/check-samples.py が漏れと重複を検出します。
+追加の形式は Format.java と画面の分岐、サンプル、README の拡張子表、FormatTest と desktop/build.mjs・test.mjs の件数をセットで更新します。tools/check-samples.py が漏れと重複を検出します。
 
 ## 制限と次の確認候補
 
@@ -85,17 +93,36 @@ bt="$ANDROID_HOME/build-tools/35.0.0"
 "$bt/aapt" dump permissions "$apk"
 ```
 
-4. リリースを依頼された場合は、変更をコミットし、リモートの main との整合を確認して push します。対象 SHA を指定してドラフトを作成し、署名済み APK・SHA-256・サンプル集を添付します。バージョンは実際の新しい番号に置き換えてください。
+4. desktop/package.json、ロックファイル、desktop/ui/index.html とドキュメントのバージョンも更新します。生成物を確認してからソースをコミットし、main の最新履歴と整合することを確認して push します。新バージョンの例を示します。
 
 ```sh
-V=1.2.0
-cp "$apk" "/tmp/Milfile-$V.apk"
-git archive --format=zip -o "/tmp/Milfile-$V-samples.zip" HEAD samples
-(cd /tmp && sha256sum "Milfile-$V.apk" > "Milfile-$V.apk.sha256")
-gh release create "v$V" --draft --target "$(git rev-parse HEAD)" --title "ミルファイル v$V" --notes-file /tmp/release-notes.md
-gh release upload "v$V" "/tmp/Milfile-$V.apk" "/tmp/Milfile-$V.apk.sha256" "/tmp/Milfile-$V-samples.zip"
-gh release view "v$V" --json assets,isDraft,targetCommitish
+V=1.3.0
+out="$(mktemp -d)"
+cp "$apk" "$out/all-file-viewer-$V-android.apk"
+git archive --format=zip -o "$out/all-file-viewer-$V-samples.zip" HEAD samples
+(cd "$out" && for f in *.apk *.zip; do sha256sum "$f" > "$f.sha256"; done)
+gh release create "v$V" --draft --target "$(git rev-parse HEAD)" --title "all-file-viewer v$V" --notes-file /tmp/release-notes.md
 ```
 
-5. 直接アップロードが使えない環境では、v1.1.0 の配布用ブランチ dist/v1.1.0 の .github/workflows/attach.yml を参考に、署名済み配布物のみを置いた新しい dist/v… を使えます。対象リポジトリ・版・SHA-256・ドラフト状態を確認し、ブランチ作成時だけ添付します。秘密鍵をワークフローに渡す必要はありません。
-6. 添付物と対象コミットを確認してから `gh release edit "v$V" --draft=false --latest` で公開します。公開後にタグと SHA を照合し、ダウンロードした APK を sha256sum と apksigner で再確認します。
+5. Pages は `gh-pages` のルートから配信します。リポジトリ直下で次のように生成物だけのツリーを作り、既存の公開コミットから更新します。`dist/` の内容を公開前に点検し、ローカル設定や署名ファイルを含めないでください。
+
+```sh
+(cd desktop && npm ci --ignore-scripts && npm run build && npm test)
+git fetch origin gh-pages
+(
+  set -e
+  export GIT_INDEX_FILE="$(mktemp -d)/index"
+  git read-tree --empty
+  git --work-tree="$PWD/desktop/dist" add --force --all -- .
+  tree=$(git write-tree)
+  git cat-file -e "$tree:index.html"
+  git cat-file -e "$tree:.nojekyll"
+  git ls-tree "$tree"
+  commit=$(git commit-tree "$tree" -p origin/gh-pages -m "Publish all-file-viewer $V")
+  git push origin "$commit:refs/heads/gh-pages"
+)
+gh api repos/rirannda/android-all-file-viewer/pages --jq '.status'
+```
+
+6. PC のビルドは [v1.2.0 の配布ワークフロー](https://github.com/rirannda/android-all-file-viewer/blob/dist/v1.2.0/.github/workflows/attach.yml) が参考になります。専用の新規 dist/v… ブランチに、署名済み APK・サンプル ZIP・それぞれの SHA-256 と、バージョン・ソース SHA・Pages SHA を更新したワークフローを置きます。作成時だけ Windows・Linux のビルドとスモークテスト、Pages の応答照合、ドラフトへの添付を実行します。署名鍵は不要です。通常のアップロードが可能なら両環境で `desktop/package.py` を実行し、完成した4配布物と各 SHA-256 をまとめて `gh release upload` で添付することもできます。
+7. `gh release view "v$V" --json assets,isDraft,targetCommitish` で対象コミットと添付を照合し、テストと署名検査が完了してから `gh release edit "v$V" --draft=false --latest` で公開します。公開後にタグと SHA を照合し、ダウンロードした APK を sha256sum と apksigner で再確認します。配布ブランチには開発変更を加えず、次回も main から作業を始めます。

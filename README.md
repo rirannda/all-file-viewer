@@ -1,10 +1,27 @@
-# ミルファイル
+# all-file-viewer
 
-Android 8.0 以降の端末で、図面、3Dモデル、Office文書、Typst、画像、PDF、電子書籍などを開ける日本語のファイルビューアです。
+図面・3Dモデル・Office 文書・Typst・PDF・ソースコードなどを端末内で開ける日本語のファイルビューアです。旧称は「ミルファイル」です。
 
-[最新版の APK をダウンロード](https://github.com/rirannda/android-all-file-viewer/releases/latest) ・ [全形式のテスト用ファイル](samples/) ・ [別のチャットで開発を続ける方へ](HANDOFF.md)
+## ダウンロードと起動
 
-## 使い方
+| 環境 | v1.2.0 | 使い方 |
+| --- | --- | --- |
+| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-android.apk) | 旧版から上書き更新できます |
+| Windows x64 | [ZIP](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
+| Linux x64 | [tar.gz](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
+| iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/android-all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
+
+[最新リリースと SHA-256](https://github.com/rirannda/android-all-file-viewer/releases/latest) ・ [全186拡張子のサンプル集](https://github.com/rirannda/android-all-file-viewer/releases/download/v1.2.0/all-file-viewer-1.2.0-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
+
+PC 版は Electron を含むポータブル版で、アプリ固有のコード署名はありません。Linux は GTK 3・NSS・ユーザー名前空間を利用できるデスクトップ環境向けです。起動できない環境では Web 版をお使いください。PC ではドラッグ＆ドロップ、Ctrl + O、複数ファイル選択も使えます。
+
+iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約50 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
+
+## シンタックスハイライト
+
+Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSON、XML、YAML などを開くと、キーワード、文字列、数値、コメントなどを色分けします。HTML・Markdown や Typst のプレビューはテキスト／ソース表示に切り替えると確認できます。長いソースでは負荷を抑えるため約26万文字を超えると色分けを省略します。Android は軽量な字句判定、PC・Web は highlight.js と独自の Typst 定義を使うため、色や区切りが異なる場合があります。
+
+## Android 版の使い方
 
 1. リリースの「Assets」から APK をダウンロードし、Android 端末で開きます。必要に応じて、ダウンロードに使ったアプリにインストールを許可します。
 2. 「ファイルを選ぶ」でファイルを開きます。他のアプリからの「開く」「共有」にも対応しています。アプリ内のサンプル7件（DXF、GLB、DOCX、Typst、SVG、CSV、Markdown） はオフラインで試せます。
@@ -15,7 +32,7 @@ Android 8.0 以降の端末で、図面、3Dモデル、Office文書、Typst、�
 
 ## 判定対象の拡張子
 
-テキストとして表示する形式や、同じ形式の別名も含めて186拡張子を登録しています。端末のコーデック、ファイルの内容やバージョンによっては表示できない場合があります。
+各版で共通の拡張子一覧です。表の操作と表示内容は Android 版を基準にしています。PC・Web の違いは [こちら](desktop/README.md) を参照してください。テキストとして表示する形式や、同じ形式の別名も含めて186拡張子を登録しています。端末のコーデック、ファイルの内容やバージョンによっては表示できない場合があります。
 
 | 分類 | 拡張子 | 表示内容 |
 | --- | --- | --- |
@@ -35,12 +52,12 @@ Android 8.0 以降の端末で、図面、3Dモデル、Office文書、Typst、�
 | フォント | ttf otf ttc | 見本文字列のプレビュー |
 | マークアップ | md markdown mkd html htm xhtml | 見出し・強調等を簡易整形。外部画像は読み込まず、スクリプトは実行しません |
 | テキスト・設定 | txt log text json jsonl ndjson xml xsd yaml yml toml ini cfg conf properties env sql | テキスト表示、検索、文字サイズ・エンコード変更。小さい JSON は自動整形 |
-| ソースコード | css scss js jsx tsx mjs vue java kt kts go rs sh bash zsh py rb php c h cc cpp hpp cs swift dart lua r pl bat ps1 gradle diff patch tex rst | ソースをテキスト表示。ts はデータや MIME に応じて動画またはテキストとして判定 |
+| ソースコード | css scss js jsx tsx mjs vue java kt kts go rs sh bash zsh py rb php c h cc cpp hpp cs swift dart lua r pl bat ps1 gradle diff patch tex rst | ソースを表示し、対応する構文を色分け。ts はデータや MIME に応じて動画またはテキストとして判定 |
 | 字幕・その他 | srt vtt ass lrc vcf ics eml m3u m3u8 opml gpx kml | ファイルの原文を表示 |
 
 未知のファイルも、読み取れる場合はテキストまたは16進数と ASCII で確認できます。PDF・画像・ZIP・SQLite の一部は先頭データからも判定します。
 
-## 取り扱いと制限
+## Android 版の取り扱いと制限
 
 - インターネット、全ファイルへのアクセス、連絡先などの権限は要求しません。クラウドのファイルを選んだ場合、提供元のアプリが通信することがあります。
 - 元のファイルは変更しません。閲覧用のコピーにはアプリ専用キャッシュを使用し、画面を閉じる際に削除します。異常終了などで残った古いコピーは次回以降のファイル読み込み時に掃除します。
@@ -54,6 +71,8 @@ Android 8.0 以降の端末で、図面、3Dモデル、Office文書、Typst、�
 - 端末内へのコピーは通常512 MiBまでです。音声・動画の多くは直接開きます。ファイルの構造や端末のメモリ、空き容量により、上限より小さくても読み込めない場合があります。
 
 ## 開発
+
+Windows・Linux・iOS 向けのビルドとテストは [desktop/README.md](desktop/README.md)、全体の構成と公開手順は [HANDOFF.md](HANDOFF.md) にあります。
 
 JDK 17、Android SDK Platform 35、Build Tools 35.0.0 を用意し、Android SDK の場所を ANDROID_HOME または local.properties に設定します。
 
