@@ -1,0 +1,11 @@
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Courses><Course><Name>Walk</Name><Track>
+<Trackpoint><Time>2026-05-10T08:00:00Z</Time><Position><LatitudeDegrees>35.671</LatitudeDegrees><LongitudeDegrees>139.714</LongitudeDegrees></Position><AltitudeMeters>50</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:01:00Z</Time><Position><LatitudeDegrees>35.672</LatitudeDegrees><LongitudeDegrees>139.715</LongitudeDegrees></Position><AltitudeMeters>55</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:02:00Z</Time><Position><LatitudeDegrees>35.6722</LatitudeDegrees><LongitudeDegrees>139.719</LongitudeDegrees></Position><AltitudeMeters>63</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:03:00Z</Time><Position><LatitudeDegrees>35.674</LatitudeDegrees><LongitudeDegrees>139.7195</LongitudeDegrees></Position><AltitudeMeters>68</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:04:00Z</Time><Position><LatitudeDegrees>35.6742</LatitudeDegrees><LongitudeDegrees>139.722</LongitudeDegrees></Position><AltitudeMeters>61</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:05:00Z</Time><Position><LatitudeDegrees>35.673</LatitudeDegrees><LongitudeDegrees>139.7228</LongitudeDegrees></Position><AltitudeMeters>60</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:06:00Z</Time><Position><LatitudeDegrees>35.676</LatitudeDegrees><LongitudeDegrees>139.727</LongitudeDegrees></Position><AltitudeMeters>72</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:07:00Z</Time><Position><LatitudeDegrees>35.675</LatitudeDegrees><LongitudeDegrees>139.73</LongitudeDegrees></Position><AltitudeMeters>57</AltitudeMeters></Trackpoint>
+<Trackpoint><Time>2026-05-10T08:08:00Z</Time><Position><LatitudeDegrees>35.677</LatitudeDegrees><LongitudeDegrees>139.734</LongitudeDegrees></Position><AltitudeMeters>55</AltitudeMeters></Trackpoint>
+</Track></Course></Courses></TrainingCenterDatabase>

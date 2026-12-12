@@ -1,6 +1,6 @@
 # all-file-viewer の表示確認用サンプル
 
-[Format.java](../app/src/main/java/io/github/rirannda/milfile/Format.java) に登録された全186拡張子について、1つずつファイルを置いています。書式の別名も個別に数えています。このディレクトリは APK に入りません。端末で使う場合はサンプル集の ZIP を展開し、all-file-viewer の「ファイルを選ぶ」から開いてください。APK・AAB・APKS・XAPK のサンプルは一覧表示を試すためのものです。インストールは不要です。
+[Format.java](../app/src/main/java/io/github/rirannda/milfile/Format.java) に登録された全222拡張子について、1つずつファイルを置いています。書式の別名も個別に数えています。このディレクトリは APK に入りません。端末で使う場合はサンプル集の ZIP を展開し、all-file-viewer の「ファイルを選ぶ」から開いてください。APK・AAB・APKS・XAPK のサンプルは一覧表示を試すためのものです。インストールは不要です。
 
 | ディレクトリ | 確認できること |
 | --- | --- |
@@ -12,6 +12,13 @@
 | [images](images/) | 家と湖の画像、アニメーション GIF、SVG、圧縮 SVG など。DNG は合成したリニアグレースケールのデータです |
 | [audio](audio/) ・ [video](video/) | 短い音階、着信音の記述、日の出の動画。再生可否は端末のコーデックに依存します |
 | [databases](databases/) ・ [fonts](fonts/) | SQLite の area テーブル、TTF・OTF・TTC の書体見本 |
+| [maps](maps/) ・ [text](text/) | 架空の散歩道を複数形式で記録。GPX・KML は text にあります。標高グラフと拡大を確認できます |
+| [games](games/) | 将棋・チェス・囲碁。KIF/PGN は14手、SGF は9路盤の12手。SFEN・FEN は局面のみ |
+| [scores](scores/) | オリジナルの短い曲。ABC、パート別 MusicXML とその圧縮版 MXL |
+| [organizer](organizer/) ・ [text](text/) | 架空の星空観察会の予定・連絡先・マインドマップと家系図。ICS、VCF、OPML は text にあります |
+| [finance](finance/) | 架空の会費と支出。入金3,000、出金1,190、差引1,810を確認できます |
+| [science](science/) | 数値配列と合成した星空。NPZ は2配列入りで、2つ目は列優先・ビッグエンディアンです |
+| [traces](traces/) | 架空の通信3件のHARと、3信号のタイミングを記録したVCD |
 | [sources](sources/) ・ [text](text/) | ソースコード、設定、字幕、予定、メールなど。原文を閲覧できます。ts は動画のサンプルです |
 
 ## 確認方法と範囲

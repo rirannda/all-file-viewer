@@ -1,1 +1,2 @@
-<opml version="2.0"><head><title>森の家</title></head><body><outline text="寝室"/><outline text="リビング"/></body></opml>
+<opml version="2.0"><head><title>購読リスト</title></head>
+<body><outline text="読む"><outline text="天文"><outline text="星空だより" type="rss" xmlUrl="https://example.org/stars.xml"/></outline><outline text="音楽"><outline text="楽譜を読む"/><outline text="演奏会"/></outline></outline></body></opml>

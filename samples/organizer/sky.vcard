@@ -1,0 +1,15 @@
+BEGIN:VCARD
+VERSION:4.0
+N:星野;なぎ;;;
+FN:星野 なぎ
+ORG:星空観察会
+TITLE:受付
+EMAIL:nagi@example.org
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:森;葵;;;
+FN:森 葵
+EMAIL:aoi@example.org
+NOTE:写真展の担当
+END:VCARD

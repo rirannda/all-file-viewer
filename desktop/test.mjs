@@ -5,8 +5,8 @@ import {detect,csv,decode,extension,hex} from './helpers.js'
 const formats=JSON.parse(readFileSync('dist/formats.json','utf8'))
 const files=readdirSync('../samples',{recursive:true}).filter(s=>s.includes('/')||s.includes('\\'))
   .filter(s=>!s.startsWith('licenses')&&statSync('../samples/'+s).isFile())
-test('Android and web catalogs cover the same 186 samples',()=>{
-  assert.equal(files.length,186)
+test('Android and web catalogs cover the same 222 samples',()=>{
+  assert.equal(files.length,222)
   const all=Object.values(formats).flatMap(x=>x.list)
   assert.deepEqual(files.map(extension).sort(),all.sort())
   for (const name of files){
@@ -53,4 +53,19 @@ test('offline list contains every resource with a relative path',()=>{
   assert.ok(list.includes('preview/compiler.wasm')&&list.includes('highlight.js'))
   assert.deepEqual(list,readdirSync('dist',{recursive:true}).filter(f=>statSync('dist/'+f).isFile()&&
     f!=='sw.js'&&f!=='.nojekyll').map(f=>f.replaceAll('\\','/')).sort())
+})
+
+test('offline frames reuse the packaged HTML for every file extension',async()=>{
+  const {runInNewContext}=await import('node:vm')
+  const scope='https://example.org/all-file-viewer/'
+  const events={}
+  const self={registration:{scope},addEventListener:(name,fn)=>{events[name]=fn}}
+  const caches={open:async()=>({match:async url=>url})}
+  runInNewContext(readFileSync('dist/sw.js','utf8'),{self,caches,URL})
+  for(const [file,ext] of [['special','kmz'],['special','mxl'],['index','dxf']]){
+    const url=scope+'preview/'+file+'.html'
+    let result
+    events.fetch({request:{method:'GET',url:url+'#'+ext},respondWith:r=>{result=r}})
+    assert.equal(await result,url)
+  }
 })

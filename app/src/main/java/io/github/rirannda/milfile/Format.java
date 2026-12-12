@@ -19,9 +19,19 @@ enum Format {
     ARCHIVE("アーカイブ", 0xffa96a12, "zip jar apk apks aab xapk war cbz 7z cb7 tar tgz gz gzip bz2 tbz2 xz txz"),
     DATABASE("SQLite", 0xff007b62, "sqlite sqlite3 db db3"),
     FONT("フォント", 0xff8154ba, "ttf otf ttc"),
+    MAP("地図・活動記録", 0xff00776e, "gpx kml kmz geojson shp tcx igc nmea plt"),
+    SCORE("楽譜", 0xff8054c5, "abc musicxml mxl"),
+    BOARD("棋譜・局面", 0xff925013, "kif kifu ki2 ki2u csa jkf sfen pgn fen sgf"),
+    OUTLINE("マインドマップ・目次", 0xff2769b0, "xmind mm opml xbel"),
+    FAMILY("家系図", 0xff2769b0, "ged gedcom"),
+    CALENDAR("カレンダー", 0xff00776e, "ics vcs"),
+    CONTACT("連絡先", 0xff00776e, "vcf vcard"),
+    FINANCE("取引明細", 0xff007b62, "ofx qfx qif"),
+    ARRAY("数値配列・天体画像", 0xff8154ba, "npy npz fits fts"),
+    TRACE("通信・波形", 0xff326d89, "har vcd"),
     TEXT("テキスト", 0xff326d89, "txt log text json jsonl ndjson xml xsd yaml yml toml ini cfg conf properties env sql " +
             "css scss js jsx tsx mjs vue java kt kts go rs sh bash zsh py rb php c h cc cpp hpp cs swift dart " +
-            "lua r pl bat ps1 gradle diff patch tex rst srt vtt ass lrc vcf ics eml m3u m3u8 opml gpx kml"),
+            "lua r pl bat ps1 gradle diff patch tex rst srt vtt ass lrc eml m3u m3u8"),
     HEX("バイナリ", 0xff516071, "");
 
     final String label;
@@ -32,6 +42,13 @@ enum Format {
         this.label = label;
         this.color = color;
         this.extensions = extensions;
+    }
+
+    boolean special() {
+        return switch (this) {
+            case MAP, SCORE, BOARD, OUTLINE, FAMILY, CALENDAR, CONTACT, FINANCE, ARRAY, TRACE -> true;
+            default -> false;
+        };
     }
 
     static String ext(String name) {
@@ -73,7 +90,8 @@ enum Format {
                 head.matches("(?s).*[\\x00-\\x08\\x0e-\\x1f].*")) return VIDEO;
         if (head.startsWith("%PDF-")) return PDF;
         if (head.startsWith("SQLite format 3\0")) return DATABASE;
-        if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL) return ARCHIVE;
+        if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL &&
+                suggested != MAP && suggested != SCORE && suggested != OUTLINE && suggested != ARRAY) return ARCHIVE;
         if (head.startsWith("GIF8") || head.startsWith("\211PNG") || head.startsWith("\377\330\377")) return IMAGE;
         if (suggested == HEX) {
             if (head.startsWith("glTF") || head.startsWith("Kaydara FBX Binary")) return MODEL;

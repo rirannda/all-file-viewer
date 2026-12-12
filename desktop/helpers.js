@@ -7,7 +7,7 @@ export function detect(formats,file,bytes){
   const raw=new TextDecoder('latin1').decode(bytes)
   if(raw.startsWith('%PDF-'))return 'PDF'
   if(raw.startsWith('SQLite format 3\0'))return 'DATABASE'
-  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','OFFICE'].includes(kind))return 'ARCHIVE'
+  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'
   if(raw.startsWith('glTF')||raw.startsWith('Kaydara FBX Binary'))return 'MODEL'
   if(/^(jw_cad\(c\)data|AC10\d\d|JwwData\.|AutoCAD Binary DXF)/.test(raw))return 'DRAWING'
   if(ext==='ts'){

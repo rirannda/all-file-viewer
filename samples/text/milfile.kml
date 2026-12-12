@@ -1,1 +1,1 @@
-<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>山</name><Point><coordinates>138.73,35.36,0</coordinates></Point></Placemark></kml>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>散歩道</name><LineString><coordinates>139.714,35.671,50 139.715,35.672,55 139.719,35.6722,63 139.7195,35.674,68 139.722,35.6742,61 139.7228,35.673,60 139.727,35.676,72 139.73,35.675,57 139.734,35.677,55</coordinates></LineString></Placemark></Document></kml>

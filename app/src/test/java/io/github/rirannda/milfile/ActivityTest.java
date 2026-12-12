@@ -65,6 +65,7 @@ public class ActivityTest {
                         assertEquals(url,404,preview.response(Uri.parse(url),"GET").getStatusCode());
                     assertEquals(404,preview.response(Uri.parse(base+"/data"),"POST").getStatusCode());
                     for (String path:new String[]{"/data","/print.html","/print.js","/typst.js","/office.js",
+                            "/special.html","/special.js","/special.css","/score.js",
                             "/index.html","/reader.js","/viewer.js","/fonts/BIZUDPGothic-Regular.ttf","/compiler.wasm"}) {
                         android.webkit.WebResourceResponse response=preview.response(Uri.parse(base+path),"GET");
                         assertEquals(path,200,response.getStatusCode());

@@ -5,7 +5,7 @@
 > GitHub の rirannda/all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
 
 - [リポジトリ](https://github.com/rirannda/all-file-viewer) ・ [リリース](https://github.com/rirannda/all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/all-file-viewer/tree/main/samples)
-- ここでの実装基準は v1.2.1、versionCode 4。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
+- ここでの実装基準は v1.3.0、versionCode 5。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
 - 新しい環境では `git clone https://github.com/rirannda/all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
 
 ## PC・Web とリリースの流れ
@@ -14,6 +14,17 @@
 - リポジトリは rirannda/all-file-viewer に移動済みです。Pages のパスは /all-file-viewer/ です。Android の上書き更新のため、従来のパッケージ ID と署名鍵を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
 - v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
 - 次回の確認候補は iOS の Safari とインストールした PWA でのファイル選択、ページ移動、オフラインでの再起動、実機 Android での長い Office 文書と Typst です。Windows・Linux は Electron の更新時に公式 SHA-256 とアプリ起動を再検証します。
+
+## v1.3.0 の専用プレビュー
+
+- Android のテスト21件と lint、共通プレビューのテスト6件、PC・Web のテスト7件、全222拡張子の照合を実施しました。スマホ幅の Chromium で41形式を開き、オフライン再読み込み後も KMZ・MXL・KIF・NPZ・ICS・HAR・DOC・ODT・DOCX を確認しました。Android と iOS の実機では未確認です。
+
+- 登録222拡張子。新規36と既存5（GPX・KML・OPML・ICS・VCF）の計41拡張子を10分類に分けました。対応表と制限は [README](README.md) にあります。
+- [special.js](preview/special.js) が入力を振り分け、[panel.js](preview/panel.js) が表示部品と入力処理を提供します。地図は track、棋譜は board、五線譜は score、ツリーと家系図は tree、予定・連絡先・明細は personal、配列と通信・波形は data です。楽譜に abcjs と OpenSheetMusicDisplay、棋譜に tsshogi と chess.js を使用しています。
+- Android は Format.special() → ViewerActivity → LocalPreview の許可リストを経由し、同梱の special.html が data を読みます。PC・Web は showFrame から同一オリジンのフレームにバイト列を渡します。追加時には ZIP 形式の自動判定と、PC・Web 側の helpers.js、app.js の分岐も確認してください。
+- preview で npm ci --ignore-scripts と npm run build を実行し、生成した special.js と楽譜用 score.js をコミットしてください。special.html と special.css は app/src/main/assets/preview にあるファイルを直接編集します。依存先を変更したら ThirdParty.txt の通知も更新します。
+- desktop でビルド後、ルートで `python3 tools/check-special.py` を実行してください。Python Playwright と Chromium が必要です。AFV_SCREENSHOTS に既存のディレクトリを指定すると各形式の画面も保存します。機内モードでは KMZ と MXL も開いてください。ファイル形式を指定する URL のフラグメントは Service Worker のキャッシュ照合時に除外します。
+- 将来の改善候補は複数対局・分岐の選択、座標系と属性表を伴う SHP、繰り返し予定や時差の処理、FITS の拡張 HDU です。
 
 ## v1.2.1 の文書表示
 
@@ -37,7 +48,7 @@ Java の起点は [app/src/main/java/io/github/rirannda/milfile](app/src/main/ja
 | LocalPreview.java | 固定の HTTPS オリジンで同梱資産と選択された1件だけを WebView に供給。外部通信・ファイル URL・任意の画面遷移を拒否。PDF だけを小分けに受信し、Pictures に渡す |
 | [preview/](preview/) | reader.js が図面・モデル解析、jwc.js が DOS 版 JWC、drawing.js が2D、model.js と projection.js が3D。viewer.js は操作と UI。print.js が変換処理を管理。office.js と typst.js は Worker |
 | [app/src/main/assets/preview/](app/src/main/assets/preview/) | 配布用 JS・Wasm・フォント・ライセンスと手書きの HTML・CSS。JS は preview/ で修正し再生成する。HTML・CSS はこのディレクトリで編集 |
-| [samples/README.md](samples/README.md) | 186拡張子の実例、テストの観点、外部ファイルの出典。ここは APK に含まれない |
+| [samples/README.md](samples/README.md) | 222拡張子の実例、テストの観点、外部ファイルの出典。ここは APK に含まれない |
 | [app/build.gradle](app/build.gradle) | バージョン、署名設定、ライブラリ。UI のバージョン表記は MainActivity.about にもある |
 
 ## 手元で再現する
@@ -79,7 +90,7 @@ git diff --stat
 
 ## 制限と次の確認候補
 
-- 186は登録した拡張子の数です。すべての版や内容を読める保証はありません。図面・3D・Office は32 MiB、Typst は2 MiB、変換 PDF は32 MiBまで。その他の制限は README にあります。
+- 222は登録した拡張子の数です。すべての版や内容を読める保証はありません。図面・3D・Office は32 MiB、Typst は2 MiB、変換 PDF は32 MiBまで。その他の制限は README にあります。
 - CAD は表示用です。JWC の線種・色・文字配置、DWG の一部要素、IPT・SKP などの形状に欠落があり得ます。外部ファイルを参照する部品やテクスチャは読みません。CAD のテストは形状の存在を検査します。精密な寸法や見た目の一致は別途検証が必要です。
 - Office のページ表示はレイアウトを近似します。暗号化、マクロ実行、外部参照、複雑な図表や再計算は保証しません。ODT は単一ページスタイルと行内画像を基本とし、複雑な図形や回り込みは簡略化します。ODS・ODP・EPUB は簡易表示です。
 - Typst は単一の UTF-8 文書に限定。日本語には BIZ UDPGothic、数式には New Computer Modern Math などを同梱。WebAssembly に対応した新しい WebView で確認してください。外部パッケージ・画像・フォントの追加は未対応です。

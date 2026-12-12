@@ -74,7 +74,7 @@ final class LocalPreview implements AutoCloseable {
             activity.body.addView(view, Screen.F, Screen.F);
             String ext = doc.kind == Format.TYPST ? "typ" : doc.ext();
             if (!ext.matches("[a-z0-9]{1,8}")) ext = "";
-            String page = print ? "/print.html" : "/index.html" + (legacy ? "?cpu" : "");
+            String page = print ? "/print.html" : doc.kind.special() ? "/special.html" : "/index.html" + (legacy ? "?cpu" : "");
             view.loadUrl(ORIGIN + page + "#" + ext);
             if (print) view.postDelayed(timeout, 210000);
         } catch (RuntimeException | LinkageError e) {
@@ -130,9 +130,9 @@ final class LocalPreview implements AutoCloseable {
         if ("GET".equals(method) && "https".equals(uri.getScheme()) &&
                 "milfile.invalid".equals(uri.getEncodedAuthority()) && path != null) {
             type = switch (path) {
-                case "/index.html", "/print.html" -> "text/html";
-                case "/viewer.css" -> "text/css";
-                case "/viewer.js", "/reader.js", "/print.js", "/office.js", "/typst.js" -> "application/javascript";
+                case "/special.html", "/index.html", "/print.html" -> "text/html";
+                case "/special.css", "/viewer.css" -> "text/css";
+                case "/special.js", "/score.js", "/viewer.js", "/reader.js", "/print.js", "/office.js", "/typst.js" -> "application/javascript";
                 case "/compiler.wasm" -> "application/wasm";
                 case "/data", "/fonts/BIZUDPGothic-Regular.ttf", "/fonts/BIZUDPGothic-Bold.ttf",
                     "/fonts/LibertinusSerif-Regular.otf", "/fonts/LibertinusSerif-Bold.otf",
@@ -150,7 +150,8 @@ final class LocalPreview implements AutoCloseable {
                 headers.put("X-Content-Type-Options", "nosniff");
                 String wasm = doc.kind == Format.TYPST ? " 'wasm-unsafe-eval'" : "";
                 headers.put("Content-Security-Policy", "default-src 'none'; script-src 'self'" + wasm +
-                        "; style-src 'self'; worker-src blob:; child-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'");
+                        "; style-src 'self'" + (doc.kind.special() ? " 'unsafe-inline'" : "") +
+                        "; worker-src blob:; child-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'");
                 String encoding = type.startsWith("text/") || type.endsWith("javascript") ? "UTF-8" : null;
                 return new WebResourceResponse(type, encoding, 200, "OK", headers, stream);
             } catch (IOException ignored) { }

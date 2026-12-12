@@ -10,7 +10,7 @@ for (const m of source.matchAll(/^    ([A-Z]+)\("([^"]+)", 0x\w+, (.*?)\)[,;]/gm
   const list=Array.from(m[3].matchAll(/"([^"]*)"/g),p=>p[1]).join('').split(' ').filter(Boolean)
   formats[m[1]]={label:m[2],list}
 }
-if (Object.values(formats).flatMap(x=>x.list).length!==186) throw Error('Check Format.java coverage')
+if (Object.values(formats).flatMap(x=>x.list).length!==222) throw Error('Check Format.java coverage')
 await rm('dist',{recursive:true,force:true})
 const copy=(a,b)=>cp(a,'dist/'+b,{recursive:true})
 const save=(file,s)=>writeFile('dist/'+file,s)

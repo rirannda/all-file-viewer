@@ -14,13 +14,13 @@ async function buffer(path){
   if(!r.ok)throw error('必要なファイルを取得できません。通信状況を確認してください。')
   return r.arrayBuffer()
 }
-export async function showCad(ui){
+export async function showFrame(ui,special=false){
   const {file,ext,display,dispose,active}=ui
   check(file,32)
   const bytes=await file.arrayBuffer()
   if(!active())return
   const frame=ui.el('iframe')
-  frame.title='図面・3Dプレビュー'
+  frame.title=special?'専用プレビュー':'図面・3Dプレビュー'
   function transfer(e){
     if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data!=='cad-input')return
     window.removeEventListener('message',transfer)
@@ -28,7 +28,7 @@ export async function showCad(ui){
   }
   window.addEventListener('message',transfer)
   dispose(()=>window.removeEventListener('message',transfer))
-  frame.src='preview/index.html#'+encodeURIComponent(ext)
+  frame.src=(special?'preview/special.html#':'preview/index.html#')+encodeURIComponent(ext)
   display('',frame)
 }
 async function convert(ui,typ){

@@ -35,12 +35,29 @@ public class FormatTest {
             assertEquals(kind,Format.sniff("PK\003\004".getBytes(),kind));
     }
 
+    @Test public void specializedPreviews() {
+        int count=0;
+        for (Format kind:Format.values()) {
+            if (!kind.special()) continue;
+            for (String ext:kind.extensions.split(" ")) {
+                assertEquals(kind, Format.guess("test."+ext, "text/plain"));
+                count++;
+            }
+        }
+        assertEquals(41,count);
+        for (String ext:"kmz xmind mxl npz".split(" ")) {
+            Format kind=Format.guess("test."+ext,"application/zip");
+            assertTrue(kind.special());
+            assertEquals(kind,Format.sniff("PK\003\004".getBytes(),kind));
+        }
+    }
+
     @Test public void noDuplicateExtensions() {
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Format kind:Format.values()) {
             if (kind.extensions.isEmpty()) continue;
             for (String ext:kind.extensions.split(" ")) assertTrue(ext, seen.add(ext));
         }
-        assertEquals(186,seen.size());
+        assertEquals(222,seen.size());
     }
 }

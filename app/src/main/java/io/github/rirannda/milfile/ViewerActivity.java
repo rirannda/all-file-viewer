@@ -142,7 +142,7 @@ public class ViewerActivity extends Screen {
                 .setOnMenuItemClickListener(x->{display(doc,Format.OFFICE);return true;});
         popup.getMenu().add(doc.kind==Format.TYPST ? "Typst ソースを表示" : "テキストで表示").setOnMenuItemClickListener(x->{display(doc,Format.TEXT);return true;});
         popup.getMenu().add("16進数で表示").setOnMenuItemClickListener(x->{display(doc,Format.HEX);return true;});
-        if (doc.kind==Format.OFFICE || hasSimpleView()) popup.getMenu().add("内部ファイルを表示")
+        if (doc.kind==Format.OFFICE || hasSimpleView() || doc.ext().matches("xmind|npz|kmz|mxl")) popup.getMenu().add("内部ファイルを表示")
                 .setOnMenuItemClickListener(x->{display(doc,Format.ARCHIVE);return true;});
         popup.show();
     }
@@ -221,6 +221,7 @@ public class ViewerActivity extends Screen {
         detail.setText(getString(R.string.detail,as.label,bytes(doc.size)));
         body.removeAllViews();
         switch (as) {
+            case MAP: case SCORE: case BOARD: case OUTLINE: case FAMILY: case CALENDAR: case CONTACT: case FINANCE: case ARRAY: case TRACE:
             case DRAWING: case MODEL: case PRINT: case TYPST:
                 preview=new LocalPreview(this, doc);
                 preview.open();

@@ -8,10 +8,14 @@
   },
   "dependencies": {
     "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "abcjs": "6.7.3",
+    "chess.js": "1.4.0",
     "ezpzfile-cad": "0.1.0",
     "fflate": "0.8.4",
+    "opensheetmusicdisplay": "3.0.0",
     "reamkit": "1.37.1",
-    "saxes": "6.0.0"
+    "saxes": "6.0.0",
+    "tsshogi": "2.3.4"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

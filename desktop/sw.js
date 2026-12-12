@@ -8,7 +8,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return
-  let url=e.request.url
+  // The fragment selects a renderer but is not part of its cached resource.
+  let url=e.request.url.split('#')[0]
   if(url===self.registration.scope)url+='index.html'
   if(!assets.includes(url))return
   e.respondWith((async()=>{

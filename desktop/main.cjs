@@ -74,8 +74,9 @@ async function smoke(){
   if(samples.length!==9||!window.desktopFiles)throw Error('Home or preload unavailable')
   const passed=[]
   for(const [ext,selector] of [['py','pre .hljs-number'],['csv','table td'],['dxf','frame'],['glb','frame'],
-    ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas']]){
-    if(ext==='odt'||ext==='doc'){
+    ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas'],
+    ['gpx','special'],['mxl','special'],['kif','special'],['npz','special']]){
+    if(ext==='odt'||ext==='doc'||selector==='special'){
       const response=await fetch('demo/house.'+ext)
       if(!response.ok)throw Error('Missing fixture: '+ext)
       const transfer=new DataTransfer()
@@ -84,7 +85,9 @@ async function smoke(){
       $('#picker').dispatchEvent(new Event('change'))
     }else samples.find(b=>b.textContent.endsWith('.'+ext)).click()
     for(let i=0;;i++){
-      if(selector==='frame'?$('iframe')?.contentDocument?.querySelector('#toolbar:not([hidden])'):$(selector))break
+      const frame=$('iframe')?.contentDocument
+      if(selector==='frame' ? frame?.querySelector('#toolbar:not([hidden])') :
+        selector==='special' ? frame?.body?.dataset.state==='ready' : $(selector))break
       if(i>350||$('#stage .note b'))throw Error(ext+' '+$('#stage').textContent)
       await new Promise(resolve=>setTimeout(resolve,100))
     }

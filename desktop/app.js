@@ -1,7 +1,7 @@
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 import {MiB,extension,size,detect,csv,hex,decode} from './helpers.js'
-import {renderPages,showCad,showImage,openArchive,showDatabase} from './renderers.js'
+import {renderPages,showFrame,showImage,openArchive,showDatabase} from './renderers.js'
 
 const $=id=>document.getElementById(id)
 const el=(tag,cls='',text='')=>{
@@ -173,7 +173,9 @@ async function openFile(file,as='auto'){
     select(choices,as,m=>openFile(file,m),mode)
     const show=as==='auto'?kind:as.toUpperCase()
     switch(show){
-      case 'DRAWING': case 'MODEL': await showCad(ui);break
+      case 'MAP': case 'SCORE': case 'BOARD': case 'OUTLINE': case 'FAMILY': case 'CALENDAR': case 'CONTACT': case 'FINANCE': case 'ARRAY': case 'TRACE':
+        await showFrame(ui,true);break
+      case 'DRAWING': case 'MODEL': await showFrame(ui);break
       case 'PDF': case 'PRINT': case 'TYPST': await renderPages(ui,show);break
       case 'SVG': case 'IMAGE':await showImage(ui);break
       case 'AUDIO': case 'VIDEO': {

@@ -1,1 +1,13 @@
-<gpx version="1.1" creator="Milfile" xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="35.36" lon="138.73"><name>山</name></wpt></gpx>
+<gpx version="1.1" creator="all-file-viewer" xmlns="http://www.topografix.com/GPX/1/1">
+<wpt lat="35.671" lon="139.714"><name>出発</name></wpt><wpt lat="35.677" lon="139.734"><name>到着</name></wpt>
+<trk><name>架空の散歩道</name><trkseg>
+<trkpt lat="35.671" lon="139.714"><ele>50</ele><time>2026-05-10T08:00:00Z</time></trkpt>
+<trkpt lat="35.672" lon="139.715"><ele>55</ele><time>2026-05-10T08:01:00Z</time></trkpt>
+<trkpt lat="35.6722" lon="139.719"><ele>63</ele><time>2026-05-10T08:02:00Z</time></trkpt>
+<trkpt lat="35.674" lon="139.7195"><ele>68</ele><time>2026-05-10T08:03:00Z</time></trkpt>
+<trkpt lat="35.6742" lon="139.722"><ele>61</ele><time>2026-05-10T08:04:00Z</time></trkpt>
+<trkpt lat="35.673" lon="139.7228"><ele>60</ele><time>2026-05-10T08:05:00Z</time></trkpt>
+<trkpt lat="35.676" lon="139.727"><ele>72</ele><time>2026-05-10T08:06:00Z</time></trkpt>
+<trkpt lat="35.675" lon="139.73"><ele>57</ele><time>2026-05-10T08:07:00Z</time></trkpt>
+<trkpt lat="35.677" lon="139.734"><ele>55</ele><time>2026-05-10T08:08:00Z</time></trkpt>
+</trkseg></trk></gpx>

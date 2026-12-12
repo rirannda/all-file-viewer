@@ -59,9 +59,10 @@ def package(tmp, archive, output):
     # Exercise both Word readers and ODT on each target without shipping
     # the test files or adding items to the home screen.
     examples = []
-    for ext in ("doc", "odt"):
-        file = "house." + ext
-        examples.append(shutil.copyfile(SOURCE.parent / "samples" / "documents" / file,
+    for source in ("documents/house.doc", "documents/house.odt", "text/milfile.gpx",
+                   "scores/morning.mxl", "games/opening.kif", "science/light.npz"):
+        file = "house" + Path(source).suffix
+        examples.append(shutil.copyfile(SOURCE.parent / "samples" / source,
                                         resources / "dist" / "demo" / file))
     flags = [] if windows else ["--ozone-platform=headless", "--disable-gpu"]
     subprocess.run([exe, *flags], check=True, timeout=180, env={**os.environ, "AFV_SELF_TEST": "1"})
