@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:theme="@style/AppTheme" android:label="ミルファイル"
+    <application android:theme="@style/AppTheme" android:label="all-file-viewer"
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/backup" android:supportsRtl="true" android:icon="@drawable/launcher">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

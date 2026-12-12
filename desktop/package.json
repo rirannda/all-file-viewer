@@ -1,0 +1,22 @@
+{
+  "name": "all-file-viewer",
+  "version": "1.2.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "dompurify": "3.5.1",
+    "highlight.js": "11.11.1",
+    "libarchive.js": "2.0.2",
+    "marked": "18.4.1",
+    "pdfjs-dist": "5.4.624",
+    "sql.js": "1.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "type": "module"
+}

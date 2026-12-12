@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync,statSync} from 'node:fs'
+import {detect,csv,decode,extension,hex} from './helpers.js'
+const formats=JSON.parse(readFileSync('dist/formats.json','utf8'))
+const files=readdirSync('../samples',{recursive:true}).filter(s=>s.includes('/')||s.includes('\\'))
+  .filter(s=>!s.startsWith('licenses')&&statSync('../samples/'+s).isFile())
+test('Android and web catalogs cover the same 186 samples',()=>{
+  assert.equal(files.length,186)
+  const all=Object.values(formats).flatMap(x=>x.list)
+  assert.deepEqual(files.map(extension).sort(),all.sort())
+  for (const name of files){
+    const sample=readFileSync('../samples/'+name)
+    const want=Object.keys(formats).find(k=>formats[k].list.includes(extension(name)))
+    assert.equal(detect(formats,{name,type:''},sample.subarray(0,512)),want,name)
+  }
+})
+test('format detection distinguishes TypeScript from MPEG-TS even with swapped MIME types',()=>{
+  const ts=readFileSync('../samples/video/sun.ts')
+  assert.equal(detect(formats,{name:'foo.ts',type:'text/typescript'},ts.subarray(0,512)),'VIDEO')
+  assert.equal(detect(formats,{name:'foo.TS',type:'video/mp2t'},Buffer.from('export const x = 3')),'TEXT')
+  assert.equal(detect(formats,{name:'foo',type:''},Buffer.from('%PDF-1.7')),'PDF')
+  assert.equal(detect(formats,{name:'foo',type:''},Buffer.from([0,255,34])),'HEX')
+})
+test('CSV supports quoted newlines, escaped quotes and empty final columns',()=>{
+  assert.deepEqual(csv('a,b,c\r\n"one,\ntwo","quote""here",',','),[['a','b','c'],['one,\ntwo','quote"here','']])
+  assert.equal(csv('a,b\n'.repeat(2000),',').length,1000)
+})
+test('Japanese encoding and hex offsets',()=>{
+  assert.equal(decode(Buffer.from([0x82,0xa0])),'あ')
+  assert.equal(decode(Buffer.from('\ufeff森','utf16le')),'森')
+  assert.match(hex(Buffer.from([0,65,255]),256),/^00000100   00 41 ff +\.A\.$/)
+})
+test('the bundled worker colours source without interpreting input as HTML',async()=>{
+  let result
+  globalThis.self={postMessage:s=>result=s}
+  await import('./dist/highlight.js')
+  for (const [ext,source] of Object.entries({
+    typ:'#let size = 8',py:'def test():\r\n  return 1',ts:'const a: string = "森";',js:'let x = 1',
+    json:'{"a":123}',sql:'SELECT * FROM example',kt:'val a = 2',rs:'pub fn run() {}',html:'<script>alert(1)</script>'
+  })){
+    self.onmessage({data:{source,ext}})
+    assert.match(result,/class="hljs-/,ext)
+    assert.doesNotMatch(result,/<script>/)
+  }
+  self.onmessage({data:{source:'abc',ext:'unknown'}})
+  assert.equal(result,'')
+  delete globalThis.self
+})
+test('offline list contains every resource with a relative path',()=>{
+  const sw=readFileSync('dist/sw.js','utf8')
+  const list=JSON.parse(sw.match(/const assets=(.*)\.map\(/)[1])
+  assert.ok(list.includes('preview/compiler.wasm')&&list.includes('highlight.js'))
+  assert.deepEqual(list,readdirSync('dist',{recursive:true}).filter(f=>statSync('dist/'+f).isFile()&&
+    f!=='sw.js'&&f!=='.nojekyll').map(f=>f.replaceAll('\\','/')).sort())
+})

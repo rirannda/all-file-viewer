@@ -45,7 +45,8 @@ final class ReaderView {
                         // Spans only. No WebView, URL fetching or JavaScript.
                         return Html.fromHtml(value,Html.FROM_HTML_MODE_COMPACT);
                     }
-                    if (doc.ext().equals("json") && doc.kind==mode) return TextData.pretty(value);
+                    if (doc.ext().equals("json") && doc.kind==mode) value=TextData.pretty(value);
+                    if (mode==Format.TEXT) return Syntax.paint(value,doc.ext());
                     return value;
                 },s->text(s,mode==Format.TEXT));
         }

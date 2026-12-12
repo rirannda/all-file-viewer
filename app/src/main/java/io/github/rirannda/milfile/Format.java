@@ -67,6 +67,10 @@ enum Format {
 
     static Format sniff(byte[] data, Format suggested) {
         String head = new String(data, java.nio.charset.StandardCharsets.ISO_8859_1);
+        // A TypeScript MIME type can also be supplied for MPEG transport streams.
+        if ((suggested == VIDEO || suggested == TEXT) && data.length >= 377 &&
+                data[0] == 0x47 && data[188] == 0x47 && data[376] == 0x47 &&
+                head.matches("(?s).*[\\x00-\\x08\\x0e-\\x1f].*")) return VIDEO;
         if (head.startsWith("%PDF-")) return PDF;
         if (head.startsWith("SQLite format 3\0")) return DATABASE;
         if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL) return ARCHIVE;

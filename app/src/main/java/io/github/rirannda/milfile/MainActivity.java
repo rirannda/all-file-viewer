@@ -30,7 +30,7 @@ public class MainActivity extends Screen {
         logo.setBackground(round(TEAL, 11));
         head.addView(logo, dp(37), dp(37));
         gap(head, 10);
-        head.addView(label("ミルファイル", 21, INK, true), flex());
+        head.addView(label("all-file-viewer", 21, INK, true), flex());
         tool(head, R.drawable.ic_info, "対応形式と使い方", this::about);
         content.addView(head);
         gap(content, 16);
@@ -169,7 +169,7 @@ public class MainActivity extends Screen {
         }
     }
     private void about() {
-        StringBuilder help = new StringBuilder("ミルファイル  v1.1.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。\n\n");
+        StringBuilder help = new StringBuilder("all-file-viewer  v1.2.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
         for (Format f : Format.values()) {
             if (f != Format.HEX) help.append("■ ").append(f.label).append("\n").append(f.extensions).append("\n\n");
         }

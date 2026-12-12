@@ -30,6 +30,15 @@ public class ContentTest {
         return Document.local("data."+ext,f);
     }
 
+    @Test public void typeScriptAndTransportStream() {
+        byte[] binary=new byte[512];
+        binary[0]=binary[188]=binary[376]=0x47;
+        assertEquals(Format.VIDEO,Format.sniff(binary,Format.guess("sun.ts","text/typescript")));
+        byte[] code="const name: string = '家';".getBytes(StandardCharsets.UTF_8);
+        assertEquals(Format.TEXT,Format.sniff(code,Format.guess("code.ts","video/mp2t")));
+        assertTrue(Syntax.supports("ts"));
+    }
+
     @Test public void japanese() {
         String text="東京から大阪まで新幹線で旅行する。こんにちは、世界！";
         for (String name:new String[]{"UTF-8","windows-31j","EUC-JP","ISO-2022-JP","UTF-16"}) {
@@ -128,5 +137,17 @@ public class ContentTest {
             }
         }
         assertArrayEquals(before, Files.readAllBytes(original.file().toPath()));
+    }
+
+    @Test public void syntaxPreservesSourceAndSeparatesTokens() {
+        String code="const value = \"https://example.invalid\"; // 説明\nlet next = 15;";
+        android.text.Spanned styled=(android.text.Spanned)Syntax.paint(code,"js");
+        assertEquals(code,styled.toString());
+        assertTrue(styled.getSpans(0,styled.length(),android.text.style.ForegroundColorSpan.class).length>=5);
+        for(String ext:new String[]{"json","py","typ","xml","ts","sql","rs","cpp","kt"})
+            assertTrue(Syntax.supports(ext));
+        assertEquals("plain",Syntax.paint("plain","txt"));
+        String large=new String(new char[300000]);
+        assertSame(large,Syntax.paint(large,"java"));
     }
 }
