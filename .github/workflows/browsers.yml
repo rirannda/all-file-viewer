@@ -31,10 +31,34 @@ jobs:
           id=$(xcrun simctl list devices available --json | python3 -c 'import sys,json; ids=[(tuple(map(int,k.split("iOS-")[-1].split("-"))),d["name"],d["udid"]) for k,devices in json.load(sys.stdin)["devices"].items() if "iOS-" in k for d in devices if d["name"].startswith("iPhone")]; model=max(ids); print("::notice::"+str(model[:2]), file=sys.stderr);print(model[2])')
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id" -b
+      - name: Supply MIME metadata for selected files
+        run: |
+          if [ "${{ matrix.target }}" = ios ]; then
+            python3 qa/fixtures.py /tmp/corpus
+            swift qa/metadata.swift /tmp/corpus > types.json
+          else
+            python3 - <<'PY'
+          import mimetypes, json
+          from pathlib import Path
+          from qa.fixtures import prepare
+          cases=prepare(Path('/tmp/corpus'))
+          Path('types.json').write_text(json.dumps({k:mimetypes.guess_type('check.'+k)[0] or '' for k in cases}))
+          PY
+          fi
+          python3 -c 'import json; print("::notice::"+" ".join(k+"="+v for k,v in json.load(open("types.json")).items() if k in "m4a mp3 wav 3gp 3gpp m4v mkv mov aac ico ogg ts mp4 oga opus flac".split()))'
       - name: Check the 51 samples
         env:
           CHROMIUM: google-chrome
         run: python3 -u qa/web.py ${{ matrix.target }}
+      - if: always()
+        run: |
+          python3 qa/summary.py ${{ matrix.target }}.json
+          python3 - <<'PY'
+          import json
+          results=json.load(open("${{ matrix.target }}.json"))['results']
+          for field in ['timeout','プレビュー','other']:
+              print('::notice::'+field+' '+str({k:v['detail'][:50] for k,v in results.items() if v['status']=='fail' and (v['detail'].startswith(field) if field!='other' else not v['detail'].startswith(('timeout','プレビュー')))}))
+          PY
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -12,11 +12,12 @@ async function until(check,ms=18000){
   }
   throw Error('timeout '+$('#stage').innerText.slice(0,100))
 }
+let types={}
 async function check(ext,kind){
   const picker=$('#picker')
   const blob=await (await fetch('/cases/check.'+ext)).blob()
   const transfer=new DataTransfer()
-  transfer.items.add(new File([blob],'check.'+ext))
+  transfer.items.add(new File([blob],'check.'+ext,{type:types[ext]||''}))
   picker.files=transfer.files
   picker.dispatchEvent(new Event('change'))
   if(kind==='images'){
@@ -46,7 +47,15 @@ async function check(ext,kind){
     const m=$('video,audio')
     m.muted=true
     m.preload='auto'
-    await until(()=>m.readyState>=(kind==='video'?1:2),45000)
+    if(kind==='audio' && Object.keys(types).length){
+      let play='waiting'
+      m.play().then(()=>play='started').catch(e=>play=e.name)
+      try{await until(()=>m.readyState>=2,9000)}
+      catch(e){
+        if(!e.message.startsWith('timeout'))throw e
+        throw Error('timeout state='+m.readyState+' duration='+m.duration+' '+play)
+      }
+    }else await until(()=>m.readyState>=(kind==='video'?1:2),45000)
     if(kind==='audio')return 'loaded '+m.duration
     if(m.videoWidth!==400||m.videoHeight!==240||m.duration<2)throw Error('no video')
     await Promise.race([m.play(),wait(7000).then(()=>{throw Error('play timeout')})])
@@ -62,6 +71,7 @@ async function check(ext,kind){
 async function run(){
   await report('agent','info',navigator.userAgent)
   const cases=await (await fetch('/cases/manifest.json')).json()
+  types=await (await fetch('/types.json')).json()
   const done=await (await fetch('/completed')).json()
   for(const [ext,kind] of Object.entries(cases)){
     if(done.includes(ext))continue
