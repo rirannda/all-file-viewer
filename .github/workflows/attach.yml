@@ -1,0 +1,23 @@
+name: Attach signed Milfile 1.0.0
+on:
+  push:
+    branches: [dist/v1.0.0]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.event.created && github.repository == 'rirannda/android-all-file-viewer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the signed distribution and attach it to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '232d9cb3097f406321a1166dae73336db9e6c54b77c058c7636f7448d625b12b  Milfile-1.0.0.apk' | sha256sum -c -
+          sha256sum Milfile-1.0.0.apk > Milfile-1.0.0.apk.sha256
+          test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v1.0.0 Milfile-1.0.0.apk Milfile-1.0.0.apk.sha256
