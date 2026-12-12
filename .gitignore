@@ -11,3 +11,7 @@ build/
 *.idsig
 .env*
 signing.properties
+
+node_modules/
+!samples/archives/example.apk
+!samples/archives/example.aab

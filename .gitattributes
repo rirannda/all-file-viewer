@@ -1,2 +1,10 @@
 gradlew text eol=lf
 gradlew.bat text eol=crlf
+
+# Preserve fixture bytes and keep generated assets out of line-oriented diffs.
+samples/*/* -text -diff
+samples/licenses/* text diff
+app/src/main/assets/preview/*.js -diff linguist-generated=true
+app/src/main/assets/preview/*.wasm binary linguist-generated=true
+app/src/main/assets/preview/licenses/* -diff
+app/src/main/assets/cabin.dxf -text -diff

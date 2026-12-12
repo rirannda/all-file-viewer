@@ -1,0 +1,6 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Sample;Milfile;;;
+FN:Milfile Sample
+EMAIL:sample@example.invalid
+END:VCARD
