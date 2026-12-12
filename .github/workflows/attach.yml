@@ -1,0 +1,72 @@
+name: Package and verify all-file-viewer 1.3.0
+on:
+  push:
+    branches: [dist/v1.3.0]
+permissions:
+  contents: write
+jobs:
+  android:
+    if: github.event.created && github.repository == 'rirannda/all-file-viewer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify APK and sample set, then attach to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check all-file-viewer-1.3.0-android.apk.sha256
+          sha256sum --check all-file-viewer-1.3.0-samples.zip.sha256
+          unzip -tq all-file-viewer-1.3.0-samples.zip
+          test "$(gh release view v1.3.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v1.3.0 all-file-viewer-1.3.0-*
+  portable:
+    if: github.event.created && github.repository == 'rirannda/all-file-viewer'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 65009f457b46a03a330159223efbb3af0a25e038
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5e9822ab00db0129259a2dc868846b37f07c8e2a
+          path: desktop/dist
+          persist-credentials: false
+      - name: Package Electron and test thirteen offline examples
+        shell: bash
+        run: |
+          python desktop/package.py --output artifacts
+      - name: Attach the tested package to the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v1.3.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v1.3.0 artifacts/all-file-viewer-1.3.0-*
+  web:
+    if: github.event.created && github.repository == 'rirannda/all-file-viewer'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5e9822ab00db0129259a2dc868846b37f07c8e2a
+          persist-credentials: false
+      - name: Compare the live GitHub Pages responses to the deployed files
+        run: |
+          for file in index.html manifest.webmanifest app.js highlight.js sw.js pdf.min.mjs formats.json preview/office.js preview/special.js preview/score.js preview/compiler.wasm; do
+            curl --retry 3 -fsSL -o "$RUNNER_TEMP/response" -w "%{http_code} %{content_type} %{size_download} $file\n" "https://rirannda.github.io/all-file-viewer/$file"
+            cmp "$file" "$RUNNER_TEMP/response"
+          done
