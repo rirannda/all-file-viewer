@@ -77,3 +77,18 @@ jobs:
           AFV_SELF_TEST=1 "$APP/all-file-viewer" --ozone-platform=headless --disable-gpu | tee linux.log
           echo "::notice::$(grep '^Passed ' linux.log |wc -l) $(grep '^Passed ' linux.log |cut -d' ' -f2 |xargs)"
           grep -q 'Smoke tests passed:' linux.log
+      - name: Exercise transport streams with two different audio and video codec pairs
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          app="$RUNNER_TEMP/all-file-viewer"
+          dest="$app/resources/app/dist/demo"
+          echo '[["ts","video"]]' >"$dest/checks.json"
+          for pair in libx264:aac mpeg2video:mp2; do
+            ffmpeg -y -v error -i samples/video/sun.ts -i samples/audio/notes.wav \
+              -map 0:v -map 1:a -c:v "${pair%:*}" -g 12 -c:a "${pair#*:}" -ar 48000 -f mpegts "$dest/house.ts"
+            AFV_SELF_TEST=1 "$app/all-file-viewer" --ozone-platform=headless --disable-gpu | tee variants.log
+            grep -q '^Passed ts' variants.log
+            echo "::notice::Passed TS $pair playback and seek"
+          done

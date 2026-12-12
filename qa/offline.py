@@ -51,5 +51,17 @@ with tempfile.TemporaryDirectory() as tmp, http.server.ThreadingHTTPServer(('127
         page.locator('#brand').click()
         page.wait_for_timeout(100)
     print(sum(results.values()),'of',len(checks),[k for k in checks if not results[k]])
+    for label,video,audio in [('avc-aac','libx264','aac'),('mpeg2-mp2','mpeg2video','mp2')]:
+        filename=cases/(label+'.ts')
+        subprocess.run(['ffmpeg','-v','error','-i','samples/video/sun.ts','-i','samples/audio/notes.wav',
+                        '-map','0:v','-map','1:a','-c:v',video,'-g','12','-c:a',audio,
+                        '-ar','48000','-f','mpegts',filename],check=True)
+        page.set_input_files('#picker',filename)
+        detail=page.evaluate("check('ts','video')")
+        received=page.locator('video').evaluate('v=>v.webkitAudioDecodedByteCount')
+        print(label,detail,'decoded audio bytes',received)
+        assert received>0
+        page.locator('#brand').click()
+        page.wait_for_timeout(100)
     browser.close()
     assert all(results.values())
