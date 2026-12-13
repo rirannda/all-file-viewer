@@ -8,6 +8,7 @@ https://github.com/ffmpegwasm/FFmpeg/tree/3ea4213
 https://www.videolan.org/developers/x264.html
 
 @jsquash/avif 2.1.1 decoder, Apache License 2.0
+JavaScript loader syntax adapted for Chromium 80 with esbuild.
 https://github.com/jamsinclair/jSquash
 https://github.com/AOMediaCodec/libavif/tree/v1.0.1
 
