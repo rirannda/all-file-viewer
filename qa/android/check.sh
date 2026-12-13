@@ -47,6 +47,7 @@ for k in ('wbmp','heic','heif','ts'):
 print('::notice::Seek positions (ms) '+str(re.findall(r'QA (\w+) PASS 400x240 seek ([-0-9]+)',s)))
 for k in ('extraAVC','extraMPEG2'):
     print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:200])
+print("::notice::Resume activeSeek after250ms "+str(re.findall(r'QA (\w+) PASS 400x240 seek [^\n]+?resume ([-0-9]+) playing ([-0-9]+) delayed ([-0-9]+)',s)))
 for k in fail[:1]:
     print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:220])
 assert len(set(passed))==51

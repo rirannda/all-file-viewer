@@ -107,7 +107,24 @@ public class Run extends Instrumentation {
         Thread.sleep(250);
         int landing=ui(()->media.getCurrentPosition());
         String precise=Math.abs(landing-1500)<=150?"exact":"approximate";
-        return "PASS "+w+"x"+h+" seek "+landing+" "+precise+" duration "+total;
+        ui(()->((View)field(player,"play")).performClick());
+        Thread.sleep(250);
+        int afterResume=ui(()->media.getCurrentPosition());
+        CountDownLatch playing=new CountDownLatch(1);
+        boolean sent=ui(()->{
+            if(!media.isPlaying())return false;
+            media.setOnSeekCompleteListener(p->playing.countDown());
+            SeekBar seek=(SeekBar)field(player,"seek");
+            Bundle args=new Bundle();
+            args.putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE,1250f);
+            return seek.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId(),args);
+        });
+        boolean notified=sent&&playing.await(3500,TimeUnit.MILLISECONDS);
+        int immediate=notified?ui(()->media.getCurrentPosition()):-1;
+        Thread.sleep(250);
+        int delayed=notified?ui(()->media.getCurrentPosition()):-1;
+        return "PASS "+w+"x"+h+" seek "+landing+" "+precise+" duration "+total
+                +" resume "+afterResume+" playing "+immediate+" delayed "+delayed;
     }
     private String check(String ext) throws Exception{
         String pkg="io.github.rirannda.milfile";
@@ -132,8 +149,14 @@ public class Run extends Instrumentation {
                     if(s!=null)return s;
                 }
                 Object player=ui(()->field(a,"player"));
-                if(player!=null&&ui(()->(boolean)field(player,"ready")))
-                    return playback(a,player,field(player,"video")!=null);
+                if(player!=null&&ui(()->(boolean)field(player,"ready"))){
+                    try{return playback(a,player,field(player,"video")!=null);}
+                    catch(ExecutionException e){
+                        Thread.sleep(400);
+                        String status=ui(()->{StringBuilder b=new StringBuilder();scan(body,b);return b.toString();});
+                        return "FAIL "+e.getCause()+" "+status.substring(0,Math.min(status.length(),95));
+                    }
+                }
                 if(main instanceof WebView){
                     CountDownLatch done=new CountDownLatch(1);
                     AtomicReference<String> state=new AtomicReference<>();
