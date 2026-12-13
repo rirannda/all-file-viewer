@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>all-file-viewer 1.3.2 互換性テスト</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#132d42;font:15px/1.65 system-ui,"Yu Gothic UI",sans-serif}
+main{max-width:1240px;margin:auto;padding:32px 4%}h1{font-size:clamp(21px,3vw,31px);margin:5px 0 14px}p{margin:8px 0}
+a{color:#135897;text-decoration-thickness:1px;text-underline-offset:3px}small{font-size:13px;color:#536575}
+header,form{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+section{margin-top:18px;background:white;padding:16px;border-radius:12px;border:1px solid #d8e1ea}
+input,select,button{font:inherit;padding:6px 10px;border:1px solid #a6bac9;border-radius:6px;background:white;color:inherit}
+button{cursor:pointer}button:hover,button:focus{background:#eaf2ff}input[type=search]{max-width:100%;width:180px}
+form{justify-content:flex-start}#count{margin-left:auto;color:#194f75;font-weight:700}
+.panel{margin:14px -4px 0;overflow:auto;max-height:58vh;border:1px solid #e0e7ed;border-radius:7px}
+table{border-spacing:0;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e0e7ed;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:2;background:#e9f0f7}
+th:first-child{text-align:left;position:sticky;left:0;background:#f5f9fc;z-index:1}
+thead th:first-child{background:#e9f0f7;z-index:3}
+td{color:#006e56;font-weight:bold}.bad{color:#ae321e;background:#fff1ed}.hold{color:#835100;background:#fff5d8}
+tr:hover td{box-shadow:inset 0 0 0 999px #4263a010}footer{margin:16px 0;font-size:14px;color:#41586c}
+@media(max-width:620px){main{padding:16px 10px}section{padding:10px}form{gap:8px}th,td{padding:6px}#count{margin:0}}
+</style></head>
+<body><main><header><small>all-file-viewer　v1.3.2　／　2026年12月13日</small>
+<a href="https://github.com/rirannda/all-file-viewer/blob/qa/v1.3.2/qa/RESULTS.md">検証手順と詳細を開く ↗</a></header>
+<h1>環境別のファイル表示テスト</h1>
+<p>51拡張子を各1件、同じサンプルで比較しました。拡張子を選ぶと、使用したファイルをGitHubで確認できます。</p>
+<section>
+<form onsubmit="return false"><select id="device" aria-label="検証環境"><option value="0">全環境</option></select>
+<input type="search" aria-label="拡張子を検索" id="query" placeholder="拡張子を検索">
+<label><input type="checkbox" id="except"> エラー・保留のみ</label>
+<button type="reset">リセット</button><span id="count" aria-live="polite"></span></form>
+<div class="panel"><table><thead></thead><tbody></tbody></table></div>
+<p><small>○ 基本動作を確認　<span class="bad">× エラー</span>　<span class="hold">保留 読み込み待ちで時間切れ</span>　成功数は検索前の51件を基準にしています。</small></p>
+</section>
+<footer>
+<p>Androidはエミュレーター、iPhoneはiOS 26.2シミュレーターのSafariです。Safari初回はファイルの種類を示すMIME情報が空で、再テストでは判定できた種類を指定し、音声の再生開始も試しました。</p>
+<p>Chrome・FirefoxはUbuntu 22.04、オフラインはLinuxのChromiumです。Firefox＋ではFFmpegと追加コーデックを導入しました。Windowsは配布時の結果です。</p>
+<p>動画の○は冒頭からの再生を示します。Android 11・15ではH.264のTSを再生でき、追加したMPEG-2＋MP2のTSは失敗しました。MP4など7形式では再生位置の移動が不正確でした。</p>
+<p>音声は読み込み、MIDI・文書はプレビューの起動までです。実機での出音や文書レイアウトの一致は未確認です。</p>
+</footer></main>
+<script>
+const names=["Windows", "Linux", "Android 15", "Android 11", "Chrome", "オフライン", "Firefox", "Firefox＋", "Safari", "Safari 初回"], rows=[["wbmp", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.wbmp"], ["heic", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.heic"], ["heif", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.heif"], ["ts", "○", "○", "○", "○", "○", "○", "×", "○", "○", "○", "samples/video/sun.ts"], ["3gp", "○", "○", "○", "○", "○", "○", "×", "×", "○", "×", "samples/video/sun.3gp"], ["3gpp", "○", "○", "○", "○", "○", "○", "×", "×", "○", "×", "samples/video/sun.3gpp"], ["aac", "○", "○", "○", "○", "○", "○", "×", "○", "○", "×", "samples/audio/notes.aac"], ["amr", "○", "○", "○", "○", "○", "○", "○", "○", "○", "保留", "samples/audio/notes.amr"], ["avif", "○", "○", "○", "×", "○", "○", "○", "○", "○", "○", "samples/images/house.avif"], ["bmp", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.bmp"], ["csv", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/tables/budget.csv"], ["dng", "○", "○", "×", "×", "○", "○", "○", "○", "○", "○", "samples/images/house.dng"], ["doc", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/documents/house.doc"], ["docx", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/documents/house.docx"], ["dxf", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/drawings/cabin.dxf"], ["flac", "○", "○", "○", "○", "○", "○", "○", "○", "○", "×", "samples/audio/notes.flac"], ["gif", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.gif"], ["glb", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/models/cabin.glb"], ["gpx", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/text/milfile.gpx"], ["ico", "○", "○", "○", "○", "○", "○", "○", "○", "×", "×", "samples/images/house.ico"], ["imy", "○", "○", "○", "○", "○", "○", "○", "○", "○", "保留", "samples/audio/notes.imy"], ["jpe", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.jpe"], ["jpeg", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.jpeg"], ["jpg", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.jpg"], ["kif", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/games/opening.kif"], ["m4a", "○", "○", "○", "○", "○", "○", "×", "○", "○", "×", "samples/audio/notes.m4a"], ["m4v", "○", "○", "○", "○", "○", "○", "×", "○", "○", "×", "samples/video/sun.m4v"], ["mid", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/audio/notes.mid"], ["midi", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/audio/notes.midi"], ["mkv", "○", "○", "○", "○", "○", "○", "×", "○", "×", "×", "samples/video/sun.mkv"], ["mov", "○", "○", "○", "○", "○", "○", "×", "○", "○", "×", "samples/video/sun.mov"], ["mp3", "○", "○", "○", "○", "○", "○", "○", "○", "○", "保留", "samples/audio/notes.mp3"], ["mp4", "○", "○", "○", "○", "○", "○", "×", "○", "○", "○", "samples/video/sun.mp4"], ["mpeg", "○", "○", "×", "×", "○", "○", "×", "○", "○", "○", "samples/video/sun.mpeg"], ["mpg", "○", "○", "×", "×", "○", "○", "×", "○", "○", "○", "samples/video/sun.mpg"], ["mxl", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/scores/morning.mxl"], ["npz", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/science/light.npz"], ["odt", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/documents/house.odt"], ["oga", "○", "○", "○", "○", "○", "○", "○", "○", "×", "×", "samples/audio/notes.oga"], ["ogg", "○", "○", "○", "○", "○", "○", "○", "○", "×", "×", "samples/audio/notes.ogg"], ["opus", "○", "○", "○", "○", "○", "○", "○", "○", "×", "×", "samples/audio/notes.opus"], ["pdf", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/documents/house.pdf"], ["png", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.png"], ["py", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/sources/milfile.py"], ["rtttl", "○", "○", "○", "○", "○", "○", "○", "○", "○", "保留", "samples/audio/notes.rtttl"], ["svg", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/lake.svg"], ["svgz", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/lake.svgz"], ["typ", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/documents/house.typ"], ["wav", "○", "○", "○", "○", "○", "○", "○", "○", "○", "保留", "samples/audio/notes.wav"], ["webm", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/video/sun.webm"], ["webp", "○", "○", "○", "○", "○", "○", "○", "○", "○", "○", "samples/images/house.webp"]];
+const $=s=>document.querySelector(s), device=$('#device'), query=$('#query'), except=$('#except');
+names.forEach((name,i)=>device.add(new Option(name,String(i+1))));
+function show(){
+ const selected=+device.value,cols=selected?[selected]:names.map((_,i)=>i+1);
+ const term=query.value.trim().replace(/^\./,'').toLowerCase();
+ const result=rows.filter(r=>r[0].includes(term)&&(!except.checked||cols.some(i=>r[i]!=='○')));
+ $('#count').textContent=result.length+'件を表示';
+ $('thead').innerHTML='<tr><th>拡張子</th>'+cols.map(i=>'<th>'+names[i-1]+'<br>'+rows.filter(r=>r[i]==='○').length+' / 51</th>').join('')+'</tr>';
+ $('tbody').innerHTML=result.map(r=>'<tr><th><a href="https://github.com/rirannda/all-file-viewer/blob/v1.3.2/'+r[r.length-1]+'">.'+r[0]+'</a></th>'+cols.map(i=>'<td class="'+(r[i]==='×'?'bad':r[i]==='保留'?'hold':'')+'">'+r[i]+'</td>').join('')+'</tr>').join('');
+ $('.panel').scrollTop=0;
+}
+$('form').addEventListener('input',show);$('form').addEventListener('reset',()=>setTimeout(show,0));show()
+</script></body></html>
