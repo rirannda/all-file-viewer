@@ -26,8 +26,8 @@ sign(){
   "$bt/apksigner" verify "$2"
 }
 sign driver.apk qa.apk
-sign "$root/release/all-file-viewer-1.3.2-android.apk" app.apk
-python3 - "$root/release/all-file-viewer-1.3.2-android.apk" <<'PY'
+sign "$root/release/all-file-viewer-1.3.3-android.apk" app.apk
+python3 - "$root/release/all-file-viewer-1.3.3-android.apk" <<'PY'
 import sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as a,zipfile.ZipFile('app.apk') as b:
     def contents(z):

@@ -16,7 +16,7 @@ emulator -list-avds | grep -w qa
 emulator -avd qa -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader -camera-back none -camera-front none -memory 3072 -cores 2 >emu.log 2>&1 &
 trap 'timeout 5 adb logcat -d AndroidRuntime:E "*:S" >errors.log || true; timeout 6 adb emu kill >/dev/null 2>&1 || true' EXIT
 d=$(mktemp -d)
-(cd release && sha256sum -c all-file-viewer-1.3.2-android.apk.sha256)
+(cd release && sha256sum -c all-file-viewer-1.3.3-android.apk.sha256)
 bash qa/android/build.sh "$d"
 timeout 130 adb wait-for-device
 for n in $(seq 1 100); do
@@ -50,5 +50,7 @@ for k in ('extraAVC','extraMPEG2'):
 print("::notice::Resume activeSeek after250ms "+str(re.findall(r'QA (\w+) PASS 400x240 seek [^\n]+?resume ([-0-9]+) playing ([-0-9]+) delayed ([-0-9]+)',s)))
 for k in fail[:1]:
     print('::notice::'+' '.join(re.findall('QA '+k+' .*',s))[:220])
+for ext in ('extraAVC','extraMPEG2'):
+    assert re.search('QA '+ext+' PASS',s)
 assert len(set(passed))==51
 PY

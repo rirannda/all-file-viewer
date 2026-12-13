@@ -1,0 +1,45 @@
+name: Android release checks
+on:
+  push:
+    branches: ['qa/v1.3.3']
+    paths: ['release/**', 'qa/android/**', '.github/workflows/android-qa.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 30]
+    runs-on: ubuntu-24.04
+    env:
+      API: ${{ matrix.api }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare supplemental media
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Test Android emulator
+        run: bash qa/android/check.sh 2>&1 |tee job.log
+        shell: bash
+      - if: always()
+        shell: bash
+        run: |
+          echo "::notice::$(tail -c 650 job.log |tr '\n\r' ' ')"
+          if test -f emu.log; then echo "::notice::$(tail -c 300 emu.log|tr '\n' ' ')"; fi
+          if test -s errors.log; then echo "::notice::$(tail -c 750 errors.log|tr '\n' ' ')"; fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-results-${{ matrix.api }}
+          path: |
+            android.log
+            job.log
+            emu.log
+            errors.log
