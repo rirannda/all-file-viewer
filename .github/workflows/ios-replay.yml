@@ -1,0 +1,48 @@
+name: Safari playback with untyped files
+on:
+  push:
+    branches: ['qa/v1.3.3']
+    paths: ['.github/workflows/ios-replay.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Boot iPhone
+        run: |
+          set -eo pipefail
+          id=$(xcrun simctl list devices available --json | python3 -c 'import sys,json; ids=[(tuple(map(int,k.split("iOS-")[-1].split("-"))),d["name"],d["udid"]) for k,devices in json.load(sys.stdin)["devices"].items() if "iOS-" in k for d in devices if d["name"].startswith("iPhone")]; model=max(ids); print("::notice::"+str(model[:2]), file=sys.stderr);print(model[2])')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+      - name: Play video once metadata is available as on a phone
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('qa/probe.js')
+          s=p.read_text().replace("if(kind==='audio')m.play()", "m.play()")
+          assert "if(kind==='audio')m.play()" not in s
+          p.write_text(s)
+          PY
+      - name: Check the 51 samples
+        env:
+          CHROMIUM: google-chrome
+        run: python3 -u qa/web.py ios
+      - if: always()
+        run: |
+          python3 qa/summary.py ios.json
+          python3 - <<'PY'
+          import json
+          results=json.load(open("ios.json"))['results']
+          for field in ['timeout','プレビュー','other']:
+              print('::notice::'+field+' '+str({k:v['detail'][:50] for k,v in results.items() if v['status']=='fail' and (v['detail'].startswith(field) if field!='other' else not v['detail'].startswith(('timeout','プレビュー')))}))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-results
+          path: 'ios.json'
