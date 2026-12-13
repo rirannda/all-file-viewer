@@ -8,3 +8,7 @@ app/src/main/assets/preview/*.js -diff linguist-generated=true
 app/src/main/assets/preview/*.wasm binary linguist-generated=true
 app/src/main/assets/preview/licenses/* -diff
 app/src/main/assets/cabin.dxf -text -diff
+app/src/main/assets/media/*.wasm binary linguist-generated=true
+app/src/main/assets/media/ffmpeg-core.js -text -diff linguist-generated=true
+app/src/main/assets/media/avif_dec.js -text -diff linguist-generated=true
+app/src/main/assets/media/media.js linguist-generated=true

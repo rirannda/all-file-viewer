@@ -29,8 +29,15 @@ final class Pictures {
         a.load(()->switch (doc.kind) {
             case PDF -> pdf(number);
             case SVG -> svg();
-            default -> bitmap();
+            default -> {
+                try { yield bitmap(); }
+                catch (IOException | IllegalArgumentException e) {
+                    if (!doc.ext().matches("avif|dng")) throw e;
+                    yield null;
+                }
+            }
         },image->{
+            if (image==null) { a.convertMedia();return; }
             Zoom view=new Zoom(a);
             view.setImageDrawable(image);
             view.setBackgroundColor(0xffe8edf0);

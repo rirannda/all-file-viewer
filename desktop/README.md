@@ -40,6 +40,8 @@ Electron 43.9.2 の公式 ZIP をダウンロードし SHA-256 を照合しま�
 
 ## 画像・動画・音声の変換
 
+ICO は内部の PNG から最大のものを優先します。動画・音声の MIME タイプを補って直接再生を試し、デコードに失敗した場合は、許可されたコンテナだけをローカルで変換します。動画は H.264/AAC の MP4、H.264 が利用できない場合は VP8/Opus の WebM、音声は PCM の WAV にします。Android用のモジュールは別途 `node build-android.mjs` で作成し、Webの配布物には含めません。
+
 [media-worker.js](media-worker.js) はファイルごとに独立した Worker で動作します。WBMP と DNG は [bitmap.js](bitmap.js)、HEIF は libheif-js、TS のコンテナ変換は Mediabunny、再エンコードと AMR は FFmpeg の WebAssembly 版を使います。ファイルの切り替えやタイムアウト時は Worker を終了します。FFmpeg は仮想ファイルのみを読み、元ファイルのパスを受け取りません。[ringtone.js](ringtone.js) は基本的な着信音の音符列を PCM に変換します。
 
 ライセンスとソースの参照先は [media-notices.txt](media-notices.txt) と生成した licenses.txt にあります。FFmpeg の JavaScript と WASM、libheif-js のモジュールは dist の直下に単独でコピーし、サーバーもオフライン版も同じものを使用します。動画の変換上限は [ルートの README](../README.md) に記載しています。

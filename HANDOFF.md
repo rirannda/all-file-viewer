@@ -5,7 +5,7 @@
 > GitHub の rirannda/all-file-viewer にある Android・Windows・Linux・iOS 向けファイルビューア「all-file-viewer」の開発を引き継いでください。まず main の HANDOFF.md、README.md、git status と最新リリースを確認してください。日本語 UI、閲覧専用、端末内処理、Android の通信権限なしを維持してください。全拡張子のサンプルは samples/ にあり、内蔵見本は Android 7件、PC・Web 9件です。既存アプリを更新できる署名鍵を使い、鍵の内容やパスワードをチャットや Git に出さないでください。
 
 - [リポジトリ](https://github.com/rirannda/all-file-viewer) ・ [リリース](https://github.com/rirannda/all-file-viewer/releases) ・ [サンプル](https://github.com/rirannda/all-file-viewer/tree/main/samples)
-- ここでの実装基準は v1.3.2、versionCode 7。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
+- ここでの実装基準は v1.3.3、versionCode 8。パッケージは `io.github.rirannda.milfile`。Android 8.0（API 26）以降、compileSdk と targetSdk は35。言語は Java 17 と JavaScript、Android Gradle Plugin 8.9.2、Gradle 8.11.1。
 - 新しい環境では `git clone https://github.com/rirannda/all-file-viewer.git` で取得します。既存の作業環境では先に `git status --short --branch`、`git remote -v`、`git fetch origin --tags`、`git log -5 --oneline --decorate` を確認し、未コミット変更を残してください。配布用の dist/v… ブランチは開発用の履歴と別です。
 
 ## PC・Web とリリースの流れ
@@ -14,6 +14,14 @@
 - リポジトリは rirannda/all-file-viewer に移動済みです。Pages のパスは /all-file-viewer/ です。Android の上書き更新のため、従来のパッケージ ID と署名鍵を維持しました。画面表示とダウンロードファイルは `all-file-viewer` に統一しています。
 - v1.2.0 では Android のテスト20件、lint、署名済み APK、共有プレビューのテスト5件、PC・Web のテスト6件、全186拡張子の照合を実施。Windows と Linux の各 x64 で同梱サンプル7件の起動検査、GitHub Pages の主要ファイルの一致も [GitHub Actions](https://github.com/rirannda/all-file-viewer/actions/runs/48957525898) で確認しました。スマホ幅の Chromium では HTTPS のオフライン保存後に再読み込みし、Python、TypeScript、DOCX、Typst を表示しました。実際の iPhone・iPad では未確認です。
 - 次回の確認候補は iOS の Safari とインストールした PWA でのファイル選択、ページ移動、オフラインでの再起動、実機 Android での長い Office 文書と Typst です。Windows・Linux は Electron の更新時に公式 SHA-256 とアプリ起動を再検証します。
+
+## v1.3.3 のメディア互換性
+
+- Android は Player.java で MediaPlayer.SEEK_CLOSEST を使います。移動完了通知の直後だけで判定せず、一時停止中のシーク後に再開し、250ミリ秒後の時刻も確認します。ViewerActivity と LocalPreview はアプリ内の一時ファイルを使って、変換後も従来の回転・拡大や再生操作を維持します。
+- Android 専用ページは app/src/main/assets/media/media.html、Workerのコマンドは同ディレクトリの transcode.js です。AVIF は @jsquash/avif、DNG は desktop/bitmap.js、動画は WebView 83 でも使用できる非SIMD版 @ffmpeg/core-st を使用します。WebView の通信先はパッケージ内の固定パスと開いたデータだけです。
+- desktop で npm ci --ignore-scripts を実行後、node build-android.mjs で media.js とデコーダー、ライセンスを再生成します。変更するソースは desktop/android-media.js、bitmap.js、android-media-notices.txt です。Android の生成物もGitに含めます。Web 版は従来通り npm run build と npm test を使います。
+- Web は desktop/renderers.js でまずブラウザーの再生機能を試し、失敗時に media-worker.js に一度だけ変換を依頼します。H.264 が使えない場合はVP8とOpusのWebMを出力します。TypeScript と動画の .ts は区別します。
+- [v1.3.3 検証用ブランチ](https://github.com/rirannda/all-file-viewer/tree/qa/v1.3.3/qa) と [v1.3.2 比較表](https://github.com/rirannda/all-file-viewer/blob/qa/v1.3.2/qa/RESULTS.md) にモバイルとブラウザーの再現手順があります。検証用の一時署名を配布に使用しないでください。
 
 ## v1.3.2 の PC・Web メディア対応
 
@@ -126,7 +134,7 @@ bt="$ANDROID_HOME/build-tools/35.0.0"
 4. desktop/package.json、ロックファイル、desktop/ui/index.html とドキュメントのバージョンも更新します。生成物を確認してからソースをコミットし、main の最新履歴と整合することを確認して push します。新バージョンの例を示します。
 
 ```sh
-V=1.3.2
+V=1.3.3
 out="$(mktemp -d)"
 cp "$apk" "$out/all-file-viewer-$V-android.apk"
 git archive --format=zip -o "$out/all-file-viewer-$V-samples.zip" HEAD samples

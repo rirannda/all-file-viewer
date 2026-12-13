@@ -98,6 +98,20 @@ public class ViewerActivity extends Screen {
         if (preview!=null) { preview.close(); preview=null; }
         if (pages!=null) { pages.delete(); pages=null; }
     }
+    void convertMedia() {
+        preview=new LocalPreview(this,doc);
+        preview.open();
+    }
+    void showConverted(File file,boolean video) {
+        closePreview();
+        pages=file;
+        load(()->Document.local(video?"preview.mp4":"preview.png",file), converted->{
+            if (video) {
+                player=new Player(this,converted);
+                player.start();
+            } else new Pictures(this,converted).page(0);
+        });
+    }
     void showPdf(File file) {
         closePreview();
         pages=file;
@@ -229,6 +243,10 @@ public class ViewerActivity extends Screen {
                 break;
             case IMAGE: case SVG: case PDF: new Pictures(this,doc).page(0); break;
             case AUDIO: case VIDEO:
+                if (as==Format.VIDEO && doc.ext().matches("ts|mpg|mpeg") && doc.size>=0 && doc.size<=LocalPreview.MEDIA_MAX) {
+                    convertMedia();
+                    break;
+                }
                 player=new Player(this,doc);
                 player.start();
                 break;

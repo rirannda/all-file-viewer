@@ -97,3 +97,24 @@ export function dng(bytes){
   }
   return out
 }
+
+// Modern ICO files contain independently decodable PNGs. Leave DIB-only
+// icons to the native image reader. Never follow out-of-bounds entries.
+export function iconPNG(bytes){
+  if(bytes.length<22)return null
+  const dir=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const count=dir.getUint16(4,true)
+  if(dir.getUint32(0,true)!==65536||count>1024||6+16*count>bytes.length)return null
+  let best=null,area=0
+  for(let i=0;i<count;i++){
+    const p=6+16*i,n=dir.getUint32(p+8,true),start=dir.getUint32(p+12,true)
+    if(n<33||start<6+16*count||start+n>bytes.length)continue
+    if(dir.getUint32(start)!==0x89504e47||dir.getUint32(start+4)!==0x0d0a1a0a||
+       dir.getUint32(start+12)!==0x49484452)continue
+    const w=dir.getUint32(start+16),h=dir.getUint32(start+20)
+    if(w>4096||h>4096||w*h<=area)continue
+    best=bytes.subarray(start,start+n)
+    area=w*h
+  }
+  return best?new Blob([best],{type:'image/png'}):null
+}

@@ -1,3 +1,4 @@
+import {iconPNG} from './bitmap.js'
 import {MiB,decode,size} from './helpers.js'
 function error(userMessage){return Object.assign(Error(userMessage),{userMessage})}
 function check(file,limit){
@@ -145,7 +146,8 @@ export async function renderPages(ui,kind){
 }
 async function decodeMedia(ui,force=false){
   const {file,ext,active,dispose,note}=ui
-  const video=['ts','mpeg','mpg'].includes(ext)
+  const video=['ts','mpeg','mpg','mp4','m4v','mkv','mov','webm','3gp','3gpp'].includes(ext)
+  const webm=video&&!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')
   if(video)check(file,ext==='ts'?512:128)
   note(video?'動画を再生できる形に変換中…':'ファイルを読み込み中…',true)
   const worker=new Worker('media-worker.js',{type:'module'})
@@ -166,15 +168,23 @@ async function decodeMedia(ui,force=false){
         else if(data.error)reject(unsupported)
         else resolve(data)
       }
-      worker.postMessage({file,ext,force})
+      worker.postMessage({file,ext,force,webm})
     })
   }finally{clearTimeout(timer);worker.terminate()}
+}
+// Safari can reject object URLs without a usable type, including files from archives.
+const mediaTypes={
+  mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',
+  '3gp':'video/3gpp','3gpp':'video/3gpp',webm:'video/webm',wav:'audio/wav',mp3:'audio/mpeg',
+  m4a:'audio/mp4',aac:'audio/aac',flac:'audio/flac',oga:'audio/ogg',ogg:'audio/ogg',opus:'audio/ogg'
 }
 export async function showMedia(ui,kind){
   const {el,ext,file,active,fail,dispose,display,guarded}=ui
   const convert=['ts','mpeg','mpg','amr','rtttl','imy'].includes(ext)
   async function open(force){
-    const data=convert?await decodeMedia(ui,force):{result:file}
+    const type=mediaTypes[ext]
+    const data=convert||force?await decodeMedia(ui,force):
+      {result:type&&type!==file.type?file.slice(0,file.size,type):file}
     if(!active()||!data)return
     const m=el(kind.toLowerCase()),url=URL.createObjectURL(data.result)
     function close(){
@@ -187,10 +197,10 @@ export async function showMedia(ui,kind){
     dispose(close)
     m.onerror=guarded(async()=>{
       close()
-      if(data.remuxed&&!force){await open(true);return}
+      if(!force&&(data.remuxed||type)){await open(true);return}
       fail(error('この環境で再生できない形式です。'))
     })
-    m.controls=true;m.playsInline=true;m.src=url
+    m.controls=true;m.playsInline=true;m.preload='auto';m.src=url
     display('media',m)
   }
   await open(false)
@@ -198,6 +208,7 @@ export async function showMedia(ui,kind){
 export async function showImage(ui){
   check(ui.file,96)
   let blob=ui.file
+  if(ui.ext==='ico')blob=iconPNG(new Uint8Array(await blob.arrayBuffer()))||blob
   if(ui.ext==='svgz'||ui.ext==='svg'){
     if(ui.ext==='svgz'){
       const reader=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader()

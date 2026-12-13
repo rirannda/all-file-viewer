@@ -11,10 +11,11 @@ import java.util.*;
 /** Serves only packaged renderer code and the selected byte stream. Never navigate to user input. */
 final class LocalPreview implements AutoCloseable {
     static final long MAX_BYTES = 32L * Document.MB;
+    static final long MEDIA_MAX = 128L * Document.MB;
     static final String ORIGIN = "https://milfile.invalid";
     private final ViewerActivity activity;
     private final Document doc;
-    private final boolean print;
+    private final boolean print,media;
     private WebView view;
     private File pdf;
     private volatile File stored;
@@ -25,11 +26,12 @@ final class LocalPreview implements AutoCloseable {
     LocalPreview(ViewerActivity activity, Document doc) {
         this.activity = activity;
         this.doc = doc;
+        this.media = doc.kind == Format.VIDEO || doc.kind == Format.IMAGE;
         this.print = doc.kind == Format.PRINT || doc.kind == Format.TYPST;
     }
 
     void open() {
-        int limit = doc.kind == Format.TYPST ? 2 : 32;
+        int limit = doc.kind == Format.TYPST ? 2 : media ? (doc.kind==Format.VIDEO ? 128 : 96) : 32;
         if (doc.size > limit * Document.MB) {
             activity.fail(new Document.Limit("この形式のプレビューは" + limit + " MiBまでです。"));
             return;
@@ -61,7 +63,7 @@ final class LocalPreview implements AutoCloseable {
                     return response(req.getUrl(), req.getMethod());
                 }
                 @Override public void onPageFinished(WebView v, String url) {
-                    if (print && !started && v == view && url.startsWith(ORIGIN + "/print.html")) {
+                    if ((print || media) && !started && v == view && url.startsWith(ORIGIN + (media?"/media.html":"/print.html"))) {
                         started = true;
                         poll(v);
                     }
@@ -75,9 +77,9 @@ final class LocalPreview implements AutoCloseable {
             String ext = doc.kind == Format.TYPST ? "typ" : doc.ext();
             if (doc.kind == Format.MIDI && !ext.equals("midi")) ext = "mid";
             if (!ext.matches("[a-z0-9]{1,8}")) ext = "";
-            String page = print ? "/print.html" : doc.kind.special() ? "/special.html" : "/index.html" + (legacy ? "?cpu" : "");
+            String page = media ? "/media.html" : print ? "/print.html" : doc.kind.special() ? "/special.html" : "/index.html" + (legacy ? "?cpu" : "");
             view.loadUrl(ORIGIN + page + "#" + ext);
-            if (print) view.postDelayed(timeout, 210000);
+            if (print || media) view.postDelayed(timeout, 210000);
         } catch (RuntimeException | LinkageError e) {
             activity.fail(new Document.Limit("Android System WebView を更新してから開き直してください。"));
         }
@@ -107,16 +109,16 @@ final class LocalPreview implements AutoCloseable {
                     output = null;
                     File complete = pdf;
                     pdf = null;
-                    activity.showPdf(complete);
+                    if (media) activity.showConverted(complete,doc.kind==Format.VIDEO);
+                    else activity.showPdf(complete);
                     return;
                 }
                 byte[] bytes = Base64.decode(block, Base64.DEFAULT);
                 written += bytes.length;
-                if (written > MAX_BYTES || bytes.length == 0) throw new IOException();
+                if (written > (media ? MEDIA_MAX : MAX_BYTES) || bytes.length == 0) throw new IOException();
                 if (output == null) {
-                    if (bytes.length < 5 || bytes[0]!='%' || bytes[1]!='P' || bytes[2]!='D' ||
-                            bytes[3]!='F' || bytes[4]!='-') throw new IOException();
-                    pdf = File.createTempFile("pages-", ".pdf", doc.file().getParentFile());
+                    if (!validHeader(bytes)) throw new IOException();
+                    pdf = File.createTempFile("preview-", ".bin", doc.file().getParentFile());
                     output = new BufferedOutputStream(new FileOutputStream(pdf));
                 }
                 output.write(bytes);
@@ -125,12 +127,26 @@ final class LocalPreview implements AutoCloseable {
         });
     }
 
+    private boolean validHeader(byte[] b) {
+        if (b.length<12) return false;
+        if (!media) return b[0]=='%' && b[1]=='P' && b[2]=='D' && b[3]=='F' && b[4]=='-';
+        if (doc.kind==Format.VIDEO) return b[4]=='f' && b[5]=='t' && b[6]=='y' && b[7]=='p';
+        return (b[0]==(byte)137 && b[1]=='P' && b[2]=='N' && b[3]=='G') ||
+                (b[0]==(byte)255 && b[1]==(byte)216);
+    }
+
     WebResourceResponse response(Uri uri, String method) {
         String type = null;
         String path = uri.getEncodedPath();
         if ("GET".equals(method) && "https".equals(uri.getScheme()) &&
                 "milfile.invalid".equals(uri.getEncodedAuthority()) && path != null) {
-            type = switch (path) {
+            type = media ? switch(path) {
+                case "/media.html" -> "text/html";
+                case "/media.js", "/transcode.js", "/ffmpeg-core.js", "/avif_dec.js" -> "application/javascript";
+                case "/ffmpeg-core.wasm", "/avif_dec.wasm" -> "application/wasm";
+                case "/data" -> "application/octet-stream";
+                default -> null;
+            } : switch (path) {
                 case "/special.html", "/index.html", "/print.html" -> "text/html";
                 case "/special.css", "/viewer.css" -> "text/css";
                 case "/special.js", "/score.js", "/viewer.js", "/reader.js", "/print.js", "/office.js", "/typst.js" -> "application/javascript";
@@ -145,11 +161,18 @@ final class LocalPreview implements AutoCloseable {
         if (type != null) {
             try {
                 InputStream stream = "/data".equals(path) ? new FileInputStream(stored == null ? doc.file() : stored) :
-                        activity.getAssets().open("preview" + path);
+                        activity.getAssets().open((media ? "media" : "preview") + path);
                 Map<String,String> headers = new HashMap<>();
                 headers.put("Cache-Control", "no-store");
                 headers.put("X-Content-Type-Options", "nosniff");
                 String wasm = doc.kind == Format.TYPST ? " 'wasm-unsafe-eval'" : "";
+                // WebView before Chromium 97 cannot express a WASM-only exception.
+                // Only this isolated page with fixed packaged scripts can use it.
+                if (media) {
+                    android.content.pm.PackageInfo engine=WebView.getCurrentWebViewPackage();
+                    String version=engine==null || engine.versionName==null ? "" : engine.versionName;
+                    wasm=version.matches("[0-9]{1,2}\\..*") ? " 'unsafe-eval'" : " 'wasm-unsafe-eval'";
+                }
                 headers.put("Content-Security-Policy", "default-src 'none'; script-src 'self'" + wasm +
                         "; style-src 'self'" + (doc.kind.special() ? " 'unsafe-inline'" : "") +
                         "; worker-src blob:; child-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'");

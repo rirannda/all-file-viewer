@@ -51,7 +51,7 @@ final class Player implements TextureView.SurfaceTextureListener {
         seek.setEnabled(false);
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onProgressChanged(SeekBar bar,int pos,boolean user){
-                if (user && ready) {media.seekTo(pos);updateTime(pos);}
+                if (user && ready) {media.seekTo(pos,MediaPlayer.SEEK_CLOSEST);updateTime(pos);}
             }
             public void onStartTrackingTouch(SeekBar bar){}
             public void onStopTrackingTouch(SeekBar bar){}

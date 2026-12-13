@@ -71,7 +71,9 @@ final class Document {
         return file;
     }
     void prepare(Context ctx, File dir) throws IOException {
-        if (file != null || kind == Format.AUDIO || (kind == Format.VIDEO && !ext().equals("ts"))) return;
+        if (file != null || kind == Format.AUDIO) return;
+        if (kind == Format.VIDEO && !ext().equals("ts") &&
+                (!ext().matches("mpeg|mpg") || size < 0 || size > LocalPreview.MEDIA_MAX)) return;
         if (size > 512L*MB) {
             if (kind == Format.HEX || kind == Format.TEXT) return;
             throw new Limit("この形式では 512 MB 以下のファイルを選択してください。");

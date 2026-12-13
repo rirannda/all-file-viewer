@@ -93,3 +93,16 @@ test('DNG linear strips and local ringtone audio',()=>{
   assert.throws(()=>ringtone('rtttl','abc:d=4,o=5,b=0:c'))
   assert.throws(()=>ringtone('imy','MELODY:*5c2??'))
 })
+
+import {iconPNG} from './bitmap.js'
+test('ICO extracts the largest embedded PNG and ignores out-of-range entries',async()=>{
+  const ico=Uint8Array.from(readFileSync('../samples/images/house.ico'))
+  const png=iconPNG(ico)
+  assert.equal(png.type,'image/png')
+  const data=new DataView(await png.arrayBuffer())
+  assert.deepEqual([data.getUint32(16),data.getUint32(20)],[128,77])
+  assert.equal(iconPNG(ico.subarray(0,100)),null)
+  ico.fill(255,18,22)
+  ico[4]=1
+  assert.equal(iconPNG(ico),null)
+})

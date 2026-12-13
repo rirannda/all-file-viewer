@@ -1,0 +1,15 @@
+Android offline media components
+
+@ffmpeg/core-st 0.11.1. FFmpeg 3ea4213 with libx264, GPL v2 or later.
+Standalone unmodified loader and WebAssembly engine, invoked in a separate worker.
+Source and build files
+https://github.com/ffmpegwasm/FFmpeg
+https://github.com/ffmpegwasm/FFmpeg/tree/3ea4213
+https://www.videolan.org/developers/x264.html
+
+@jsquash/avif 2.1.1 decoder, Apache License 2.0
+https://github.com/jamsinclair/jSquash
+https://github.com/AOMediaCodec/libavif/tree/v1.0.1
+
+Replace modules in app/src/main/assets/media or regenerate with
+npm ci --ignore-scripts and node build-android.mjs from desktop/.
