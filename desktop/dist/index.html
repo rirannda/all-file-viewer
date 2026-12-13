@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; font-src 'self' blob: data:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#00776e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple.png">
+<link rel="stylesheet" href="style.css">
+<title>all-file-viewer</title>
+</head>
+<body>
+<header><div class="head">
+<button id="brand" title="ホーム"><img src="icon.svg" width="36" height="36" alt="">all-file-viewer</button>
+<div id="docName"></div>
+<button class="secondary" id="another" hidden><i data-icon="open"></i><span>開く</span></button>
+<button id="help" aria-label="対応形式と使い方" title="対応形式と使い方"><i data-icon="help"></i></button>
+</div></header>
+<input type="file" id="picker" hidden multiple>
+<main id="home">
+<section id="hero">
+<div class="invitation">
+<h1>ファイルを開く</h1>
+<p id="dropcopy">ここにファイルをドラッグ＆ドロップ</p>
+<button class="primary" id="open"><i data-icon="folder"></i>ファイルを選ぶ</button>
+</div>
+<img class="art" alt="" src="stack.svg">
+</section>
+<div class="sectionHead"><h2>サンプルで試す</h2><span><i data-icon="shield"></i>ファイルの処理は端末内で完結</span></div>
+<section id="samples" aria-label="サンプル"></section>
+<footer><button id="formats"><i data-icon="list"></i>対応形式と使い方</button><button id="offline" hidden>オフライン用に保存</button></footer>
+</main>
+<section id="viewer" hidden>
+<nav>
+<button id="back"><i data-icon="back"></i>戻る</button>
+<select id="queue" hidden aria-label="ファイルの切り替え"></select>
+<span id="meta"></span>
+<select id="mode" aria-label="表示方法"></select>
+</nav>
+<div id="stage"></div>
+<div id="actions" hidden></div>
+</section>
+<dialog id="info"><div class="dialogTitle"><h2>対応形式と使い方</h2><button id="close" aria-label="閉じる">×</button></div>
+<p>「ファイルを選ぶ」で端末のファイルを開けます。パソコンではドラッグ＆ドロップ、Ctrl + O でも選べます。複数選ぶと上部の一覧から切り替えられます。</p>
+<p>MIDI は内蔵音源で演奏し、音の並びをタップして再生位置を変えられます。地図は拡大してドラッグ、棋譜は一手ずつ再生できます。専用表示は32 MiBまでで、展開後の大きさによっては表示を制限します。</p>
+<p>図面はドラッグで移動、3Dはドラッグで回転できます。画像とPDFは拡大や回転ができます。右上でソースや16進数に切り替えられます。</p>
+<p>Python、JavaScript、TypeScript、JSON、SQL などは自動で色分けします。Typst は表示方法で「Typst ソース」を選んでください。26万文字を超えるソースは色分けを省略します。</p>
+<p>WBMP・HEIC・HEIF は専用の画像表示を使います。動画の TS は端末内で再生用に変換します。大きなファイルでは時間がかかります。</p>
+<p>Office と ODT のプレビューは原本と書式が異なる場合があります。ODT は「本文の簡易表示」にも切り替えられます。図面・3D・Office は32 MiB、Typst は単一のUTF-8ファイルで2 MiBまでです。マクロや外部参照は読み込みません。動画・音声・画像は環境により対応が異なります。</p>
+<p>ファイルは外部に送信されません。Web版は初回の読み込みに通信が必要です。iPhoneではSafariの共有メニューから「ホーム画面に追加」で使用できます。</p>
+<div id="catalog"></div>
+<p>all-file-viewer 1.3.3　<button id="licenses">ライセンス</button></p></dialog>
+<div id="drop" hidden>ここにドロップして開く</div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
