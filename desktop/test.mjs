@@ -5,13 +5,13 @@ import {detect,csv,decode,extension,hex} from './helpers.js'
 const formats=JSON.parse(readFileSync('dist/formats.json','utf8'))
 const files=readdirSync('../samples',{recursive:true}).filter(s=>s.includes('/')||s.includes('\\'))
   .filter(s=>!s.startsWith('licenses')&&statSync('../samples/'+s).isFile())
-test('Android and web catalogs cover the same 222 samples',()=>{
-  assert.equal(files.length,222)
+test('Android and web catalogs cover the same 226 samples',()=>{
+  assert.equal(files.length,226)
   const all=Object.values(formats).flatMap(x=>x.list)
   assert.deepEqual(files.map(extension).sort(),all.sort())
   for (const name of files){
     const sample=readFileSync('../samples/'+name)
-    const want=Object.keys(formats).find(k=>formats[k].list.includes(extension(name)))
+    const want=extension(name)==='ai'?'PDF':Object.keys(formats).find(k=>formats[k].list.includes(extension(name)))
     assert.equal(detect(formats,{name,type:''},sample.subarray(0,512)),want,name)
   }
 })

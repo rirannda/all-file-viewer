@@ -8,7 +8,7 @@ export function detect(formats,file,bytes){
   if(raw.startsWith('MThd')||(!kind&&['audio/midi','audio/mid','audio/x-midi'].includes(file.type)))return 'MIDI'
   if(raw.startsWith('%PDF-'))return 'PDF'
   if(raw.startsWith('SQLite format 3\0'))return 'DATABASE'
-  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'
+  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','ADOBE','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'
   if(raw.startsWith('glTF')||raw.startsWith('Kaydara FBX Binary'))return 'MODEL'
   if(/^(jw_cad\(c\)data|AC10\d\d|JwwData\.|AutoCAD Binary DXF)/.test(raw))return 'DRAWING'
   if(ext==='ts'){

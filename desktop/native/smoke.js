@@ -21,7 +21,7 @@ async function smoke(){
   for(const [ext,selector] of [['py','pre .hljs-number'],['csv','table td'],['dxf','frame'],['glb','frame'],
     ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas'],
     ['gpx','special'],['mxl','special'],['kif','special'],['npz','special'],...media]){
-    if(ext==='odt'||ext==='doc'||selector==='special'||['images','audio','video'].includes(selector)){
+    if(ext==='odt'||ext==='doc'||selector==='special'||['images','audio','video','adobe'].includes(selector)){
       const response=await fetch('demo/house.'+ext)
       if(!response.ok)throw Error('Missing fixture: '+ext)
       const transfer=new DataTransfer()
@@ -39,7 +39,7 @@ async function smoke(){
         if(m&&!m.dataset.started){m.dataset.started='1';m.muted=true;m.play().catch(()=>{})}
         return m&&!m.error&&m.readyState>=2
       }
-      return $(selector)
+      return $(selector==='adobe'?'canvas':selector)
     })
     if(selector==='images'){
       const pic=$('#stage .sheet')
@@ -68,7 +68,7 @@ async function smoke(){
     passed.push(ext)
     $('#brand').click()
   }
-  if(new Set(passed).size!==51)throw Error('Missing tests')
+  if(new Set(passed).size!==55)throw Error('Missing tests')
   return passed.join(' ')
 }
 

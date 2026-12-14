@@ -15,6 +15,8 @@ import zipfile
 SOURCE = Path(__file__).resolve().parent
 NAME = "all-file-viewer"
 VERSION = json.loads((SOURCE / "package.json").read_text())["version"]
+
+
 def digest(path):
     sha = hashlib.sha256()
     with path.open("rb") as stream:
@@ -94,10 +96,10 @@ def package(tmp, archive, output):
     dest = resources / "dist" / "demo"
     samples = SOURCE.parent / "samples"
     media = []
-    for group in ("images", "video", "audio"):
+    for group in ("images", "video", "audio", "adobe"):
         for fixture in sorted((samples / group).iterdir()):
             ext = fixture.suffix[1:]
-            kind = "special" if ext in ("mid", "midi") else group
+            kind = "special" if ext in ("mid", "midi", "psd", "psb", "idml") else group
             media.append([ext, kind])
             examples.append(shutil.copyfile(fixture, dest / ("house." + ext)))
     manifest = dest / "checks.json"
@@ -122,7 +124,7 @@ def package(tmp, archive, output):
         if log.exists():
             report += log.read_text("utf-8-sig", errors="replace")
             log.unlink()
-        print(report, flush=True)
+        print(report if not windows else ascii(report), flush=True)
     if result.returncode or "AFV PASS " not in report:
         raise RuntimeError("Host smoke test failed")
     smoke.unlink()

@@ -44,10 +44,10 @@ public class FormatTest {
                 count++;
             }
         }
-        assertEquals(43,count);
+        assertEquals(47,count);
         assertEquals(Format.MIDI,Format.guess("music","audio/midi"));
         assertEquals(Format.MIDI,Format.sniff("MThd".getBytes(),Format.HEX));
-        for (String ext:"kmz xmind mxl npz".split(" ")) {
+        for (String ext:"idml kmz xmind mxl npz".split(" ")) {
             Format kind=Format.guess("test."+ext,"application/zip");
             assertTrue(kind.special());
             assertEquals(kind,Format.sniff("PK\003\004".getBytes(),kind));
@@ -60,6 +60,6 @@ public class FormatTest {
             if (kind.extensions.isEmpty()) continue;
             for (String ext:kind.extensions.split(" ")) assertTrue(ext, seen.add(ext));
         }
-        assertEquals(222,seen.size());
+        assertEquals(226,seen.size());
     }
 }
