@@ -169,7 +169,7 @@ public class MainActivity extends Screen {
         }
     }
     private void about() {
-        StringBuilder help = new StringBuilder("all-file-viewer  v1.3.3\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。MIDI は内蔵音源で演奏し、音の並びをタップして再生位置を変えられます。地図は拡大してドラッグ、棋譜は一手ずつ再生できます。専用表示は32 MiBまでで、展開後の大きさによっては表示を制限します。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
+        StringBuilder help = new StringBuilder("all-file-viewer  v1.4.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。MIDI は内蔵音源で演奏し、音の並びをタップして再生位置を変えられます。地図は拡大してドラッグ、棋譜は一手ずつ再生できます。専用表示は32 MiBまでで、展開後の大きさによっては表示を制限します。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
         for (Format f : Format.values()) {
             if (f != Format.HEX) help.append("■ ").append(f.label).append("\n").append(f.extensions).append("\n\n");
         }

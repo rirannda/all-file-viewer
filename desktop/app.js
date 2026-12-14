@@ -309,7 +309,8 @@ window.addEventListener('drop',e=>{
   $('info').close()
   openFiles(e.dataTransfer.files)
 })
-if(location.protocol==='https:' && 'serviceWorker' in navigator){
+const desktop=document.documentElement.hasAttribute('data-desktop')
+if(!desktop && location.protocol==='https:' && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(()=>{
     $('offline').hidden=false
     $('offline').onclick=async()=>{
@@ -325,4 +326,14 @@ if(location.protocol==='https:' && 'serviceWorker' in navigator){
     }
   }).catch(()=>{})
 }
-if(window.desktopFiles) window.desktopFiles.receive(({name,bytes})=>openFiles([new File([bytes],name)]))
+// Only the packaged UI can receive a file passed at launch. The native
+// host has already chosen it and never accepts a filesystem path from JS.
+if(desktop){
+  fetch('_launch',{cache:'no-store'}).then(async response=>{
+    if(response.status===204||request)return
+    if(!response.ok)throw Error()
+    const name=decodeURIComponent(response.headers.get('X-File-Name'))
+    const blob=await response.blob()
+    if(!request)openFiles([new File([blob],name)])
+  }).catch(()=>message('起動時にファイルを開けませんでした。アプリ内から選択してください。'))
+}

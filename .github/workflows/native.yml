@@ -1,0 +1,51 @@
+name: Check system WebViews
+on:
+  push:
+    branches: [qa/native140]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xvfb xauth dbus-x11 fonts-noto-cjk gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-plugins-ugly
+          echo "::notice::WebKitGTK $(pkg-config --modversion webkit2gtk-4.1)"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+          if (!(Test-Path $folder)) {
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:RUNNER_TEMP\setup.exe"
+            if ((Get-AuthenticodeSignature "$env:RUNNER_TEMP\setup.exe").Status -ne 'Valid') {throw "Invalid WebView2 signature"}
+            Start-Process -Wait -FilePath "$env:RUNNER_TEMP\setup.exe" -ArgumentList '/silent /install'
+          }
+          Write-Output "::notice::WebView2 $(Get-ChildItem $folder -Name -ErrorAction SilentlyContinue)"
+      - shell: bash
+        name: Compile, run native host and package
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            dbus-run-session -- xvfb-run -a python3 -u desktop/package.py --output artifacts 2>&1 |tee test.log
+          else
+            python -u desktop/package.py --output artifacts 2>&1 |tee test.log
+          fi
+      - if: always()
+        shell: bash
+        run: |
+          if test -f test.log;then
+            echo "::notice::$(head -c 680 test.log|tr '\n\r' ' ')"
+            echo "::notice::$(grep -E 'AFV |[Ee]rror|WARNING' test.log|tail -c 1100|tr '\n\r' ' ')"
+            echo "::notice::$(tail -c 720 test.log|tr '\n\r' ' ')"
+          fi
