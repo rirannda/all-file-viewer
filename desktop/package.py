@@ -64,7 +64,7 @@ def linux_host(exe):
                     "-o", exe, SOURCE / "native/linux.c", *flags], check=True)
 
 
-def manifest(app):
+def write_manifest(app):
     root = app / "dist"
     with (app / "assets.tsv").open("w", encoding="utf-8", newline="\n") as out:
         for path in sorted(root.rglob("*")):
@@ -111,7 +111,7 @@ def package(tmp, archive, output):
     startup = tmp / "起動 テスト.py"
     shutil.copyfile(samples / "sources/milfile.py", startup)
     page.write_text(html.replace("</body>", '<script type="module" src="smoke.js"></script></body>'), "utf-8")
-    manifest(app)
+    write_manifest(app)
     log = app / "test.log"
     try:
         with (tmp / "host.log").open("w") as console:
@@ -129,7 +129,7 @@ def package(tmp, archive, output):
     page.write_text(html, "utf-8")
     for file in examples:
         file.unlink()
-    manifest(app)
+    write_manifest(app)
     stem = f"{NAME}-{VERSION}-{target}-x64"
     output.mkdir(parents=True, exist_ok=True)
     if windows:
