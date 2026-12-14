@@ -44,6 +44,9 @@
 <div id="actions" hidden></div>
 </section>
 <dialog id="info"><div class="dialogTitle"><h2>対応形式と使い方</h2><button id="close" aria-label="閉じる">×</button></div>
+<input id="formatSearch" type="search" placeholder="拡張子・ファイル名・種類で検索" aria-label="対応形式を検索" autocomplete="off" spellcheck="false">
+<div role="status" id="formatCount"></div>
+<div id="usage">
 <p>「ファイルを選ぶ」で端末のファイルを開けます。パソコンではドラッグ＆ドロップ、Ctrl + O でも選べます。複数選ぶと上部の一覧から切り替えられます。</p>
 <p>MIDI は内蔵音源で演奏し、音の並びをタップして再生位置を変えられます。地図は拡大してドラッグ、棋譜は一手ずつ再生できます。専用表示は32 MiBまでで、展開後の大きさによっては表示を制限します。</p>
 <p>図面はドラッグで移動、3Dはドラッグで回転できます。画像とPDFは拡大や回転ができます。右上でソースや16進数に切り替えられます。</p>
@@ -51,8 +54,9 @@
 <p>WBMP・HEIC・HEIF は専用の画像表示を使います。動画の TS は端末内で再生用に変換します。大きなファイルでは時間がかかります。</p>
 <p>Office と ODT のプレビューは原本と書式が異なる場合があります。ODT は「本文の簡易表示」にも切り替えられます。図面・3D・Office は32 MiB、Typst は単一のUTF-8ファイルで2 MiBまでです。マクロや外部参照は読み込みません。動画・音声・画像は環境により対応が異なります。</p>
 <p>ファイルは外部に送信されません。Web版は初回の読み込みに通信が必要です。iPhoneではSafariの共有メニューから「ホーム画面に追加」で使用できます。</p>
+</div>
 <div id="catalog"></div>
-<p>all-file-viewer 1.3.3　<button id="licenses">ライセンス</button></p></dialog>
+<p>all-file-viewer 1.4.0　<button id="licenses">ライセンス</button></p></dialog>
 <div id="drop" hidden>ここにドロップして開く</div>
 <div id="toast" role="status" hidden></div>
 <script type="module" src="app.js"></script>

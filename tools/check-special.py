@@ -14,7 +14,7 @@ fixtures = {p.suffix[1:]: p for p in (root / "samples").glob("*/*") if p.is_file
 selectors = {
     "MIDI": ".player .timeline", "MAP": ".track polyline", "SCORE": ".score svg", "BOARD": ".board .tile, .board circle",
     "OUTLINE": "summary", "FAMILY": ".panel button", "CALENDAR": ".event",
-    "CONTACT": ".cards dl", "FINANCE": "tbody tr", "ARRAY": "canvas", "TRACE": "svg",
+    "CONTACT": ".cards dl", "FINANCE": "tbody tr", "ARRAY": "canvas", "TRACE": "svg", "ADOBE": "canvas, .story",
 }
 
 
@@ -114,6 +114,11 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Local) as server, sync_pl
         for ext in catalog[kind]["list"]:
             try:
                 page.set_input_files("#picker", fixtures[ext])
+                if ext == "ai":
+                    page.locator("#stage canvas").wait_for()
+                    print("OK", ext, flush=True)
+                    page.locator("#back").click()
+                    continue
                 frame = page.frame_locator("iframe")
                 body = frame.locator("body[data-state]")
                 body.wait_for()
@@ -122,6 +127,11 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Local) as server, sync_pl
                 assert frame.locator(selector).count() > 0
                 if os.getenv("AFV_SCREENSHOTS"):
                     page.screenshot(path=str(Path(os.environ["AFV_SCREENSHOTS"]) / (ext + ".png")))
+                if ext in ("psd", "psb"):
+                    assert frame.locator("canvas").evaluate("c=>Array.from(c.getContext('2d').getImageData(273,70,1,1).data)") == [255,185,91,255]
+                    frame.get_by_text("原寸", exact=True).click()
+                if ext == "idml":
+                    assert frame.locator(".story p").all_text_contents() == ["旅の記録\n湖畔の朝", "山の向こうに太陽が昇った。"]
                 check_interactions(frame, ext)
                 print("OK", ext, flush=True)
             except Exception as exc:
@@ -129,7 +139,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Local) as server, sync_pl
                 errors.append(ext)
             page.locator("#back").click()
             page.locator("#home").wait_for()
-    for ext, data in [("mid", b"MThd"), ("npy", b"invalid"), ("kml", b"<oops>"), ("mxl", b"PK\x03\x04")]:
+    for ext, data in [("psd", b"8BPS"), ("idml", b"PK"), ("ai", b"%!PS-Adobe"), ("mid", b"MThd"), ("npy", b"invalid"), ("kml", b"<oops>"), ("mxl", b"PK\x03\x04")]:
         page.set_input_files("#picker", {"name": "broken." + ext, "mimeType": "application/octet-stream", "buffer": data})
         page.frame_locator("iframe").locator("body[data-state=error]").wait_for()
         page.locator("#back").click()

@@ -1,9 +1,10 @@
 # all-file-viewer の表示確認用サンプル
 
-[Format.java](../app/src/main/java/io/github/rirannda/milfile/Format.java) に登録された全222拡張子について、1つずつファイルを置いています。書式の別名も個別に数えています。このディレクトリは APK に入りません。端末で使う場合はサンプル集の ZIP を展開し、all-file-viewer の「ファイルを選ぶ」から開いてください。APK・AAB・APKS・XAPK のサンプルは一覧表示を試すためのものです。インストールは不要です。
+[Format.java](../app/src/main/java/io/github/rirannda/milfile/Format.java) に登録された全226拡張子について、1つずつファイルを置いています。書式の別名も個別に数えています。このディレクトリは APK に入りません。端末で使う場合はサンプル集の ZIP を展開し、all-file-viewer の「ファイルを選ぶ」から開いてください。APK・AAB・APKS・XAPK のサンプルは一覧表示を試すためのものです。インストールは不要です。
 
 | ディレクトリ | 確認できること |
 | --- | --- |
+| adobe | PSD（非圧縮）と PSB（RLE）の合成画像、AI の PDF 互換部分、IDML のストーリー順と改行。生成元は [adobe-samples.py](../tools/adobe-samples.py)。AI は PDF 部分のみ、IDML は本文抽出用の最小構成で、編集用データやページ配置は含みません。 |
 | [drawings](drawings/) | 2D図面20拡張子。平面図、家の線画、基板のパターンと穴。DXF はレイヤー「家具」の切り替えも試せます |
 | [models](models/) | 3Dモデル15拡張子。家、壁、穴あきプレートなど。視点の変更、回転、拡大、ワイヤーフレーム |
 | [documents](documents/) | Word と PowerPoint、PDF、Typst、ODF、EPUB、Markdown、HTML。house.doc・house.docx・house.odt は同じ設計メモです。見出しの色と2列5行の表を比較できます。house.typ では日本語と面積の計算結果 63.2 m² を確認できます |

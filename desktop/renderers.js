@@ -205,7 +205,7 @@ export async function showMedia(ui,kind){
   }
   await open(false)
 }
-export async function showImage(ui){
+export async function showImage(ui,fallback=false){
   check(ui.file,96)
   let blob=ui.file
   if(ui.ext==='ico')blob=iconPNG(new Uint8Array(await blob.arrayBuffer()))||blob
@@ -225,7 +225,7 @@ export async function showImage(ui){
     check(blob,4)
     blob=new Blob([blob],{type:'image/svg+xml'})
   }
-  if(['heic','heif','wbmp','dng'].includes(ui.ext)){
+  if(fallback||['heic','heif','wbmp','dng'].includes(ui.ext)){
     const data=await decodeMedia(ui)
     if(!data||!ui.active())return
     if(data.result instanceof Blob)blob=data.result
@@ -243,7 +243,10 @@ export async function showImage(ui){
   const src=URL.createObjectURL(blob)
   ui.dispose(()=>URL.revokeObjectURL(src))
   img.src=src;img.alt=ui.file.name
-  try{await img.decode()}catch{throw error('この環境では画像をデコードできません。')}
+  try{await img.decode()}catch{
+    if(ui.ext==='avif'&&!fallback&&ui.active())return showImage(ui,true)
+    throw error('この環境では画像をデコードできません。')
+  }
   if(ui.active())zoom(ui,img)
 }
 export async function openArchive(ui,office,rich){

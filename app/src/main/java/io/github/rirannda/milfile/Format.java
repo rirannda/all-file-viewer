@@ -8,6 +8,7 @@ enum Format {
     DRAWING("2D図面", 0xff175e93, "dxf dwg dwfx jww jwc sfc p21 sfz p2z icd gbr ger gtl gbl gto gbo gts gbs gm1 drl"),
     MODEL("3Dモデル", 0xff00776e, "step stp stpz iges igs ifc ifczip skp ipt glb gltf obj stl 3ds fbx"),
     PDF("PDF", 0xffcc4b49, "pdf"),
+    ADOBE("Adobe", 0xffbe3949, "psd psb ai idml"),
     MIDI("MIDI", 0xff8054c5, "mid midi"),
     AUDIO("音声", 0xff8054c5, "mp3 m4a aac flac wav ogg oga opus amr rtttl imy"),
     VIDEO("動画", 0xff8054c5, "mp4 m4v webm mkv 3gp 3gpp ts mpeg mpg mov"),
@@ -47,7 +48,7 @@ enum Format {
 
     boolean special() {
         return switch (this) {
-            case MIDI, MAP, SCORE, BOARD, OUTLINE, FAMILY, CALENDAR, CONTACT, FINANCE, ARRAY, TRACE -> true;
+            case ADOBE, MIDI, MAP, SCORE, BOARD, OUTLINE, FAMILY, CALENDAR, CONTACT, FINANCE, ARRAY, TRACE -> true;
             default -> false;
         };
     }
@@ -94,7 +95,7 @@ enum Format {
         if (head.startsWith("%PDF-")) return PDF;
         if (head.startsWith("SQLite format 3\0")) return DATABASE;
         if (head.startsWith("PK\003\004") && suggested != OFFICE && suggested != PRINT && suggested != DRAWING && suggested != MODEL &&
-                suggested != MAP && suggested != SCORE && suggested != OUTLINE && suggested != ARRAY) return ARCHIVE;
+                suggested != ADOBE && suggested != MAP && suggested != SCORE && suggested != OUTLINE && suggested != ARRAY) return ARCHIVE;
         if (head.startsWith("GIF8") || head.startsWith("\211PNG") || head.startsWith("\377\330\377")) return IMAGE;
         if (suggested == HEX) {
             if (head.startsWith("glTF") || head.startsWith("Kaydara FBX Binary")) return MODEL;

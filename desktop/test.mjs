@@ -5,13 +5,13 @@ import {detect,csv,decode,extension,hex} from './helpers.js'
 const formats=JSON.parse(readFileSync('dist/formats.json','utf8'))
 const files=readdirSync('../samples',{recursive:true}).filter(s=>s.includes('/')||s.includes('\\'))
   .filter(s=>!s.startsWith('licenses')&&statSync('../samples/'+s).isFile())
-test('Android and web catalogs cover the same 222 samples',()=>{
-  assert.equal(files.length,222)
+test('Android and web catalogs cover the same 226 samples',()=>{
+  assert.equal(files.length,226)
   const all=Object.values(formats).flatMap(x=>x.list)
   assert.deepEqual(files.map(extension).sort(),all.sort())
   for (const name of files){
     const sample=readFileSync('../samples/'+name)
-    const want=Object.keys(formats).find(k=>formats[k].list.includes(extension(name)))
+    const want=extension(name)==='ai'?'PDF':Object.keys(formats).find(k=>formats[k].list.includes(extension(name)))
     assert.equal(detect(formats,{name,type:''},sample.subarray(0,512)),want,name)
   }
 })
@@ -105,4 +105,17 @@ test('ICO extracts the largest embedded PNG and ignores out-of-range entries',as
   ico.fill(255,18,22)
   ico[4]=1
   assert.equal(iconPNG(ico),null)
+})
+
+import {searchFormats} from './helpers.js'
+test('format help recognizes a filename, extension, topic or application',()=>{
+  for(const [query,ext] of [['見積書.XLSX','xlsx'],['.heic','heic'],['ai','ai'],[' images.01.TS ','ts']]){
+    const found=searchFormats(formats,query)
+    assert.equal(found.length,1)
+    assert.deepEqual(found[0].list,[ext])
+    assert.ok(found[0].guide)
+  }
+  for(const [query,ext] of [['図面','dwg'],['Illustrator','ai'],['Photoshop','psd'],['Excel','xlsx']])
+    assert.ok(searchFormats(formats,query).some(f=>f.list.includes(ext)))
+  assert.equal(searchFormats(formats,'never.exists123').length,0)
 })

@@ -1,4 +1,5 @@
 import {root,check,fail,decode} from './panel.js'
+import {adobe} from './adobe.js'
 import {midi} from './midi.js'
 import {map} from './track.js'
 import {score} from './score.js'
@@ -27,6 +28,7 @@ async function input(){
   })
 }
 const viewers=[
+  ['psd psb ai idml',adobe],
   ['mid midi',midi],
   ['gpx kml kmz geojson shp tcx igc nmea plt',map],
   ['abc musicxml mxl',score],['kif kifu ki2 ki2u csa jkf sfen pgn fen sgf',board],

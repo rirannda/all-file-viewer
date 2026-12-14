@@ -1,6 +1,6 @@
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
-import {MiB,extension,size,detect,csv,hex,decode} from './helpers.js'
+import {MiB,extension,size,searchFormats,detect,csv,hex,decode} from './helpers.js'
 import {renderPages,showFrame,showImage,showMedia,openArchive,showDatabase} from './renderers.js'
 
 const $=id=>document.getElementById(id)
@@ -69,12 +69,20 @@ function select(entries,selected,run,target=el('select')) {
 }
 const catalog=fetch('formats.json').then(r=>r.json()).then(data=>{
   formats=data
-  for(const {label,list} of Object.values(data)){
-    if(!list.length)continue
-    const s=el('section')
-    s.append(el('b','',label),el('div','',list.join(' ・ ')))
-    $('catalog').append(s)
+  const search=$('formatSearch')
+  function update(){
+    const found=searchFormats(formats,search.value)
+    const count=found.reduce((n,f)=>n+f.list.length,0)
+    $('usage').hidden=!!search.value.trim()
+    $('formatCount').textContent=count?count+' 拡張子':'該当する形式はありません。テキストや16進数で確認できます。'
+    $('catalog').replaceChildren(...found.map(({label,list,guide})=>{
+      const s=el('section')
+      s.append(el('b','',label),el('div','',list.join(' ・ ')),el('small','',guide))
+      return s
+    }))
   }
+  search.oninput=update
+  update()
 })
 function clean(){
   session?.abort()
@@ -174,7 +182,7 @@ async function openFile(file,as='auto'){
     const show=as==='auto'?kind:as.toUpperCase()
     switch(show){
       case 'MIDI': await showFrame({...ui,ext:ext==='midi'?'midi':'mid'},true);break
-      case 'MAP': case 'SCORE': case 'BOARD': case 'OUTLINE': case 'FAMILY': case 'CALENDAR': case 'CONTACT': case 'FINANCE': case 'ARRAY': case 'TRACE':
+      case 'ADOBE': case 'MAP': case 'SCORE': case 'BOARD': case 'OUTLINE': case 'FAMILY': case 'CALENDAR': case 'CONTACT': case 'FINANCE': case 'ARRAY': case 'TRACE':
         await showFrame(ui,true);break
       case 'DRAWING': case 'MODEL': await showFrame(ui);break
       case 'PDF': case 'PRINT': case 'TYPST': await renderPages(ui,show);break
@@ -309,7 +317,8 @@ window.addEventListener('drop',e=>{
   $('info').close()
   openFiles(e.dataTransfer.files)
 })
-if(location.protocol==='https:' && 'serviceWorker' in navigator){
+const desktop=document.documentElement.hasAttribute('data-desktop')
+if(!desktop && location.protocol==='https:' && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(()=>{
     $('offline').hidden=false
     $('offline').onclick=async()=>{
@@ -325,4 +334,14 @@ if(location.protocol==='https:' && 'serviceWorker' in navigator){
     }
   }).catch(()=>{})
 }
-if(window.desktopFiles) window.desktopFiles.receive(({name,bytes})=>openFiles([new File([bytes],name)]))
+// Only the packaged UI can receive a file passed at launch. The native
+// host has already chosen it and never accepts a filesystem path from JS.
+if(desktop){
+  fetch('_launch',{cache:'no-store'}).then(async response=>{
+    if(response.status===204||request)return
+    if(!response.ok)throw Error()
+    const name=decodeURIComponent(response.headers.get('X-File-Name'))
+    const blob=await response.blob()
+    if(!request)openFiles([new File([blob],name)])
+  }).catch(()=>message('起動時にファイルを開けませんでした。アプリ内から選択してください。'))
+}

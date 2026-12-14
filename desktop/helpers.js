@@ -8,7 +8,7 @@ export function detect(formats,file,bytes){
   if(raw.startsWith('MThd')||(!kind&&['audio/midi','audio/mid','audio/x-midi'].includes(file.type)))return 'MIDI'
   if(raw.startsWith('%PDF-'))return 'PDF'
   if(raw.startsWith('SQLite format 3\0'))return 'DATABASE'
-  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'
+  if(raw.startsWith('PK\x03\x04') && !['DRAWING','MODEL','PRINT','ADOBE','OFFICE','MAP','SCORE','ARRAY','OUTLINE'].includes(kind))return 'ARCHIVE'
   if(raw.startsWith('glTF')||raw.startsWith('Kaydara FBX Binary'))return 'MODEL'
   if(/^(jw_cad\(c\)data|AC10\d\d|JwwData\.|AutoCAD Binary DXF)/.test(raw))return 'DRAWING'
   if(ext==='ts'){
@@ -59,4 +59,17 @@ export function decode(bytes,charset='auto'){
     else try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{charset='shift_jis'}
   }
   return new TextDecoder(charset).decode(bytes)
+}
+
+export function searchFormats(formats,input){
+  const text=input.trim().toLowerCase()
+  const key=extension(text)||text
+  const groups=Object.values(formats).filter(f=>f.list.length)
+  const exact=groups.find(f=>f.list.includes(key))
+  if(exact)return [{...exact,list:[key]}]
+  return groups.flatMap(f=>{
+    if(!text||(f.label+' '+f.guide).toLowerCase().includes(text))return [f]
+    const list=f.list.filter(ext=>ext.includes(key))
+    return list.length?[{...f,list}]:[]
+  })
 }

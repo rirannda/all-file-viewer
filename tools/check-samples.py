@@ -23,7 +23,7 @@ for f in sorted(samples.glob('*/*')):
     found[ext] = f
     assert f.stat().st_size > 0, f
     if ext in ('zip jar apk apks aab xapk war cbz docx docm pptx pptm xlsx xlsm '
-               'odt ods odp epub ifczip stpz p2z sfz dwfx kmz xmind mxl npz').split():
+               'odt ods odp epub ifczip stpz p2z sfz dwfx kmz xmind mxl npz idml').split():
         with zipfile.ZipFile(f) as archive:
             assert archive.namelist() and archive.testzip() is None, f
     if ext in ('tar','tgz','txz','tbz2'):

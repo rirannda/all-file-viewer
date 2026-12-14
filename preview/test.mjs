@@ -139,3 +139,32 @@ test('MIDI rejects truncated tracks, invalid VLQs and unsupported patterns',()=>
     assert.throws(()=>readMidi(copy),MidiError)
   }
 })
+
+import {composite} from './photoshop.js'
+import {deflateSync} from 'node:zlib'
+
+test('Photoshop PSD raw and PSB PackBits produce identical pixels',async()=>{
+  const psd=await composite(file('../../../../samples/adobe/mountain.psd'))
+  const psb=await composite(file('../../../../samples/adobe/mountain.psb'))
+  assert.deepEqual(psd,psb)
+  assert.equal(psd.width,400)
+  assert.equal(psd.height,240)
+  assert.deepEqual(Array.from(psd.rgba.slice(0,4)),[204,232,242,255])
+})
+
+test('Photoshop ZIP prediction resets each row and rejects bad lengths and dimensions',async()=>{
+  const header=Buffer.alloc(40)
+  header.write('8BPS')
+  for(const [offset,value] of [[4,1],[12,1],[22,16],[24,1],[38,3]])header.writeUInt16BE(value,offset)
+  header.writeUInt32BE(2,14)
+  header.writeUInt32BE(2,18)
+  const zip=deflateSync(Buffer.from([1,255,0,1,4,0,1,0]))
+  const decoded=await composite(Buffer.concat([header,zip]))
+  assert.deepEqual([0,4,8,12].map(i=>decoded.rgba[i]),[1,2,4,5])
+  await assert.rejects(composite(Buffer.concat([header,deflateSync(Buffer.alloc(9))])))
+  header.writeUInt16BE(1,38)
+  await assert.rejects(composite(Buffer.concat([header,Buffer.from([0,2,0,2,252,0,253,0])])))
+  header.writeUInt32BE(100000,18)
+  await assert.rejects(composite(header),/1600万/)
+  await assert.rejects(composite(header.subarray(0,14)))
+})

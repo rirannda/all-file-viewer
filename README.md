@@ -1,55 +1,72 @@
 # all-file-viewer
 
-図面・3Dモデル・Office 文書・Typst・PDF・ソースコード・地図・楽譜・棋譜などを端末内で開ける日本語のファイルビューアです。旧称は「ミルファイル」です。
+図面・3Dモデル・Adobe ファイル・Office 文書・Typst・PDF・ソースコード・地図・楽譜・棋譜などを端末内で開ける日本語のファイルビューアです。旧称は「ミルファイル」です。
 
 ## ダウンロードと起動
 
-| 環境 | v1.3.3 | 使い方 |
+| 環境 | v1.4.0 | 使い方 |
 | --- | --- | --- |
-| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.3/all-file-viewer-1.3.3-android.apk) | 旧版から上書き更新できます |
-| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.3/all-file-viewer-1.3.3-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
-| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.3/all-file-viewer-1.3.3-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
+| Android 8.0 以降 | [署名済み APK](https://github.com/rirannda/all-file-viewer/releases/download/v1.4.0/all-file-viewer-1.4.0-android.apk) | 旧版から上書き更新できます |
+| Windows x64 | [ZIP](https://github.com/rirannda/all-file-viewer/releases/download/v1.4.0/all-file-viewer-1.4.0-windows-x64.zip) | フォルダーごと展開し、中の `all-file-viewer.exe` を起動 |
+| Linux x64 | [tar.gz](https://github.com/rirannda/all-file-viewer/releases/download/v1.4.0/all-file-viewer-1.4.0-linux-x64.tar.gz) | 展開したディレクトリ内で `./all-file-viewer` を実行 |
 | iPhone・iPad・ブラウザー | [GitHub Pages で開く](https://rirannda.github.io/all-file-viewer/) | Safari の共有メニューから「ホーム画面に追加」。初回はオンラインで起動 |
 
-[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全222拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.3.3/all-file-viewer-1.3.3-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
+[最新リリースと SHA-256](https://github.com/rirannda/all-file-viewer/releases/latest) ・ [全226拡張子のサンプル集](https://github.com/rirannda/all-file-viewer/releases/download/v1.4.0/all-file-viewer-1.4.0-samples.zip) ・ [サンプルを個別に見る](samples/) ・ [開発引き継ぎ](HANDOFF.md)
 
-PC 版は Electron を含むポータブル版で、アプリ固有のコード署名はありません。Linux は GTK 3・NSS・ユーザー名前空間を利用できるデスクトップ環境向けです。起動できない環境では Web 版をお使いください。PC ではドラッグ＆ドロップ、Ctrl + O、複数ファイル選択も使えます。
+[変更履歴](CHANGELOG.md) ・ [ソース内のサンプル](samples/README.md)
+
+PC 版はフォルダーごと展開して使います。実行ファイルにアプリ固有のコード署名はありません。
+
+- Windows x64 は .NET Framework 4.8 と [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) を使います。Windows 11 には通常どちらも入っています。
+- Linux x64 は GTK 3、WebKitGTK 4.1、libsoup 3 と、WebKit のサンドボックスでユーザー名前空間が利用できる環境が必要です。Ubuntu 22.04 で動作を確認しています。Ubuntu 24.04 などでユーザー名前空間が制限されている場合は起動できないことがあります。その場合はブラウザー版も利用できます。
+- Ubuntu でのランタイムとメディア用プラグインのインストール例です。
+
+```sh
+sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libsoup-3.0-0 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
+```
 
 iOS では最近の Safari を使う Web アプリ（PWA）です。「オフライン用に保存」でプレビュー用のフォントやコンパイラを含む約86 MiBをキャッシュできます。ホーム画面から使う場合は追加後にそのアイコンから起動して保存してください。OS が保存データを消去した場合は再度通信が必要です。閲覧するファイルの内容はアップロードしません。
 
-## v1.3.3 の変更点
+## ファイル形式を調べる
 
-- Android の動画でシーク時に先頭へ戻ってしまう問題を修正しました。128 MiBまでのTS・MPG・MPEGを端末内でMP4に変換します。映像は最大1920×1080、出力は128 MiB未満、変換の制限時間は約3分半です。出力サイズが上限を超える場合や長い動画は再生できないことがあります。それ以上のサイズは端末標準の再生機能に依存します。
-- Android で標準の画像デコーダーが開けないAVIFやDNGを補助デコーダーで読み込みます。対象は96 MiBまでで、DNGは埋め込みJPEGや一部の非圧縮画像が対象です。最新版のAndroid System WebViewを推奨します。
-- Safari で動画や音声の種類を補い、ICOは内部のPNG画像を取り出して表示します。直接再生できないMKVなどは一時的に変換します。OGA・OGG・Opusなどの変換対象は64 MiBまでです。
-- FirefoxなどでH.264を再生できない場合はWebMを使用します。Web版を保存済みの場合は、古いタブを閉じてから開き直し、「オフライン用に保存」をやり直してください。
-- 動画のコンテナやコーデック、端末の空き容量によっては変換に失敗することがあります。プレビューは端末内で作り、選んだファイルをサーバーへ送信しません。
+ホームの「対応形式と使い方」で、拡張子（`.heic`）、ファイル名（`見積書.xlsx`）、種類（`図面`）、アプリ名（`Photoshop`）を検索できます。ファイルを開く前に、表示内容と制限を確認できます。
 
-## Windows・Linux・Web 版のメディア対応
+## Adobe ファイル
+
+| アプリ | 読み取れる内容 |
+| --- | --- |
+| Photoshop | [PSD](samples/adobe/mountain.psd)・[PSB](samples/adobe/mountain.psb) に保存された合成画像を表示。8/16 bit の RGB・グレースケール・CMYK に対応し、CMYK は近似色で表示します。ICC プロファイルとレイヤーの個別表示には対応していません。 |
+| Illustrator | [AI](samples/adobe/mountain.ai) の PDF 互換部分をページ表示します。Illustrator の保存時に「PDF 互換ファイルを作成」を有効にしてください。旧 PostScript 形式は対象外です。 |
+| InDesign | [IDML](samples/adobe/journal.idml) のストーリー本文と改行をデザインマップ順に表示します。ページ配置や画像を省略します。INDD は IDML または PDF に書き出してください。 |
+
+PSD・PSB・IDML は入力32 MiBまで。Photoshop は一辺16,384 px・1600万画素・展開後64 MiBまで、IDML は展開対象の合計24 MiBまでです。元のレイアウトを保ちたい場合は PDF での書き出しをおすすめします。
+
+## 画像・動画・音声
 
 - [WBMP](samples/images/house.wbmp) の白黒画像と、[HEIC](samples/images/house.heic)・[HEIF](samples/images/house.heif) の主画像を読み込み、拡大・回転できます。Windows 用 HEIF 拡張機能の追加は不要です。DNG は埋め込み JPEG と非圧縮の一部に対応し、RAW 現像は行いません。
 - [動画の TS](samples/video/sun.ts) は H.264 と AAC を優先して再圧縮せずに MP4 へ移し替えます。上限は512 MiBです。直接再生できない動画の一部と MPG・MPEG は128 MiBまで端末内で変換します。最大1920×1080、変換後192 MiB未満、処理時間は最大3分です。暗号化、放送の複数番組、字幕や複数音声の選択には対応していません。TypeScript の .ts は引き続きソースを色分けします。
 - AMR（8 MiBまで）、基本的な RTTTL・iMelody 着信音（64 KiB・3分まで）を音声として再生します。アプリ内で一時的に変換し、元のファイルには書き込みません。
-- PC・Web版は上記の変換を使用します。Android版の変換範囲は変更点を参照してください。
+- PC・Web では標準のデコーダーで開けない AVIF も補助デコーダーで読み取ります。動画の対応はコーデックや環境によります。
+- Android では128 MiBまでの TS・MPG・MPEG を端末内で MP4 に変換します。AVIF・DNG は96 MiBまで補助デコーダーを使えます。DNG は埋め込み JPEG など一部のみ対応しています。
 
 ## MIDI を聴く
 
-v1.3.1 から Android・Windows・Linux・Web で同じ内蔵音源を使います。[試聴用の Morning Walk](samples/audio/notes.midi) または [短い音階](samples/audio/notes.mid) を保存し、アプリで開いて「再生」を押してください。音の並びをタップして移動でき、音量・速度（0.5〜2倍）・リピートも変更できます。外部音源の取得や MIDI 機器の接続は不要です。
+Android・Windows・Linux・Web で同じ内蔵音源を使います。[試聴用の Morning Walk](samples/audio/notes.midi) または [短い音階](samples/audio/notes.mid) を保存し、アプリで開いて「再生」を押してください。音の並びをタップして移動でき、音量・速度（0.5〜2倍）・リピートも変更できます。外部音源の取得や MIDI 機器の接続は不要です。
 
 標準 MIDI ファイル（SMF）のフォーマット 0・1 に対応します。フォーマット 2、機器固有の SysEx、外部音源の音色は再現できません。内蔵の合成音で演奏するため、専用機器の音とは異なります。32 MiB、1,024トラック、35万イベント、12時間が上限で、極端に密なデータは制限します。
 
-## v1.3.0 で追加した表示
+## サンプルで試せる操作
 
-36拡張子を追加しました。GPX・KML・OPML・ICS・VCF も専用画面で開けます。以下のファイルはソース内のサンプルです。個別に保存してアプリで開けます。
+以下のファイルはソース内のサンプルです。個別に保存してアプリで開けます。
 
 - [散歩の軌跡](samples/text/milfile.gpx) は拡大とドラッグで移動し、下のグラフで標高の変化を確認できます。
 - [楽譜](samples/scores/morning.mxl) は圧縮されたまま読み込めます。[将棋](samples/games/opening.kif)・[囲碁](samples/games/opening.sgf)・[チェス](samples/games/opening.pgn) は最終局面から「最初」で先頭へ戻り、一手ずつ進められます。
 - [家系図](samples/organizer/sky.ged) は名前で移動し、[カレンダー](samples/text/milfile.ics) は日付で絞り込みます。[数値配列](samples/science/light.npz) は配列名で切り替え、画像上の値を調べられます。
-- 新しい専用画面は入力32 MiBまでです。KMZ・MXL・XMind・NPZ は展開対象の合計24 MiBまでで、内部ファイルも閲覧できます。形式別の制限は下表のとおりです。Web 版を更新したときは、以前のタブを閉じて開き直し、必要に応じて「オフライン用に保存」を押してください。
+- これらの専用画面は入力32 MiBまでです。KMZ・MXL・XMind・NPZ は展開対象の合計24 MiBまでで、内部ファイルも閲覧できます。形式別の制限は下表のとおりです。Web 版を更新したときは、以前のタブを閉じて開き直し、必要に応じて「オフライン用に保存」を押してください。
 
 ## 文書のプレビュー
 
-DOC・DOCX・ODT は端末上で PDF に変換して表示します。v1.2.1 では旧 DOC の文字色、行間、表の高さや罫線を改善し、ODT の見出し、段落、表、埋め込み画像、ページ番号を表示できるようにしました。ODT の文字だけを読みたいときは Android の「︙」から「本文・セルの簡易表示」、PC・Web の表示方法から「本文の簡易表示」を選べます。
+DOC・DOCX・ODT は端末上で PDF に変換して表示します。書式や改ページが原本と異なる場合があります。ODT の文字だけを読みたいときは Android の「︙」から「本文・セルの簡易表示」、PC・Web の表示方法から「本文の簡易表示」を選べます。
 
 [同じ設計メモの DOC](samples/documents/house.doc) ・ [DOCX](samples/documents/house.docx) ・ [ODT](samples/documents/house.odt) で比較できます。
 
@@ -68,7 +85,7 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 
 ## 判定対象の拡張子
 
-各版で共通の拡張子一覧です。表の操作と表示内容は Android 版を基準にしています。PC・Web の違いは [こちら](desktop/README.md) を参照してください。テキストとして表示する形式や、同じ形式の別名も含めて222拡張子を登録しています。端末のコーデック、ファイルの内容やバージョンによっては表示できない場合があります。
+各版で共通の拡張子一覧です。表の操作と表示内容は Android 版を基準にしています。PC・Web の違いは [こちら](desktop/README.md) を参照してください。テキストとして表示する形式や、同じ形式の別名も含めて226拡張子を登録しています。端末のコーデック、ファイルの内容やバージョンによっては表示できない場合があります。
 
 | 分類 | 拡張子 | 表示内容 |
 | --- | --- | --- |
@@ -78,6 +95,7 @@ Python、JavaScript、TypeScript、Java、Kotlin、C/C++、Rust、Go、SQL、JSO
 | 3Dモデル | step stp stpz iges igs ifc ifczip skp ipt glb gltf obj stl 3ds fbx | 回転・ズーム・移動、視点の切り替え、単色、ワイヤーフレーム |
 | Office | doc docx docm xls xlsx xlsm ppt pptx pptm | ページプレビュー。OOXML は本文・セルの簡易表示にも切り替え可能 |
 | Typst | typ | UTF-8 のソースを端末内でコンパイルし数式や計算結果を含めて表示 |
+| Adobe | psd psb ai idml | Photoshop の合成画像、PDF 互換 AI のページ、IDML の本文 |
 | PDF | pdf | ページ単位の描画、回転、ページ移動 |
 | MIDI | mid midi | 内蔵音源、音符の表示、再生・一時停止・シーク・速度・リピート |
 | 音声 | mp3 m4a aac flac wav ogg oga opus amr rtttl imy | 再生、一時停止、シーク |
