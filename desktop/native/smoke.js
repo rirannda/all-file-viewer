@@ -18,6 +18,12 @@ async function smoke(){
   if((await fetch('_launch')).status!==204)throw Error('Replayed startup file')
   if(!$('#offline').hidden)throw Error('Unexpected service worker')
   $('#brand').click()
+  $('#formats').click()
+  const search=$('#formatSearch')
+  search.value='見積書.XLSX'
+  search.dispatchEvent(new Event('input'))
+  if($('#catalog section div')?.textContent!=='xlsx'||!$('#catalog').textContent.includes('Excel'))throw Error('Format search')
+  $('#close').click()
   for(const [ext,selector] of [['py','pre .hljs-number'],['csv','table td'],['dxf','frame'],['glb','frame'],
     ['pdf','canvas'],['docx','canvas'],['doc','canvas'],['odt','canvas'],['typ','canvas'],
     ['gpx','special'],['mxl','special'],['kif','special'],['npz','special'],...media]){

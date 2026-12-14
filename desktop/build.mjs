@@ -5,10 +5,13 @@ import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const main='../app/src/main/', assets=main+'assets/'
 const source=await readFile(main+'java/io/github/rirannda/milfile/Format.java','utf8')
+const guides=Object.fromEntries((await readFile(assets+'guide.tsv','utf8')).trim().split(/\r?\n/).map(line=>line.split('\t')))
 const formats={}
 for (const m of source.matchAll(/^    ([A-Z]+)\("([^"]+)", 0x\w+, (.*?)\)[,;]/gms)) {
   const list=Array.from(m[3].matchAll(/"([^"]*)"/g),p=>p[1]).join('').split(' ').filter(Boolean)
-  formats[m[1]]={label:m[2],list}
+  const guide=guides[m[1]]
+  if(list.length&&!guide)throw Error('Missing guide for '+m[1])
+  formats[m[1]]={label:m[2],list,guide}
 }
 if (Object.values(formats).flatMap(x=>x.list).length!==226) throw Error('Check Format.java coverage')
 await rm('dist',{recursive:true,force:true})
@@ -35,12 +38,13 @@ for (const pkg of ['dompurify','marked','pdfjs-dist','sql.js','libarchive.js','c
 // Lazy-load standalone decoders only in the local media worker.
 await copy('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs','heif.mjs')
 for(const ext of ['js','wasm'])await copy('node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.'+ext,'ffmpeg-core.'+ext)
-for(const path of ['mediabunny/LICENSE','libheif-js/libheif-wasm/LICENSE']){
+for(const ext of ['js','wasm'])await copy('node_modules/@jsquash/avif/codec/dec/avif_dec.'+ext,'avif_dec.'+ext)
+for(const path of ['@jsquash/avif/LICENSE','mediabunny/LICENSE','libheif-js/libheif-wasm/LICENSE']){
   notices+='\n\n'+path+'\n'+await readFile('node_modules/'+path,'utf8')
 }
 notices+='\n\n'+await readFile('media-notices.txt','utf8')
 await save('licenses.txt',notices)
-await build({entryPoints:['media-worker.js'],external:['./heif.mjs','./ffmpeg-core.js'],
+await build({entryPoints:['media-worker.js'],external:['./avif_dec.js','./heif.mjs','./ffmpeg-core.js'],
   bundle:true,minify:true,outdir:'dist',format:'esm',target:'safari16.4',legalComments:'eof'})
 await build({entryPoints:['app.js','highlight.js'],external:['./pdf.min.mjs','./libarchive.js'],bundle:true,minify:true,outdir:'dist',format:'esm',target:'safari16.4',legalComments:'eof'})
 // Reuse the CAD canvas in a same-origin frame. Android reads /data from its WebView.

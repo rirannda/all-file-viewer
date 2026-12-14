@@ -62,4 +62,15 @@ public class FormatTest {
         }
         assertEquals(226,seen.size());
     }
+
+    @Test public void searchByNameOrTopic() throws Exception {
+        FormatGuide guide = new FormatGuide(new java.io.FileInputStream("src/main/assets/guide.tsv"));
+        assertTrue(guide.search("").startsWith("226 "));
+        assertTrue(guide.search("見積書.XLSX").contains("Excel"));
+        assertTrue(guide.search(".HEIC").startsWith("1 "));
+        assertTrue(guide.search("図面").contains("dwg"));
+        assertTrue(guide.search("Photoshop").contains("psb"));
+        assertTrue(guide.search("x.unlisted").startsWith("該当"));
+        assertEquals(Format.PDF,Format.sniff("%PDF-1.6".getBytes(), Format.ADOBE));
+    }
 }

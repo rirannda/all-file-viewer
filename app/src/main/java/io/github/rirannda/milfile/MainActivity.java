@@ -169,11 +169,38 @@ public class MainActivity extends Screen {
         }
     }
     private void about() {
-        StringBuilder help = new StringBuilder("all-file-viewer  v1.4.0\n\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。MIDI は内蔵音源で演奏し、音の並びをタップして再生位置を変えられます。地図は拡大してドラッグ、棋譜は一手ずつ再生できます。専用表示は32 MiBまでで、展開後の大きさによっては表示を制限します。ソースコード・設定ファイルは構文を色分けします（約26万文字まで）。\n\n");
-        for (Format f : Format.values()) {
-            if (f != Format.HEX) help.append("■ ").append(f.label).append("\n").append(f.extensions).append("\n\n");
+        FormatGuide guide;
+        try {
+            guide = new FormatGuide(getAssets().open("guide.tsv"));
+        } catch (java.io.IOException e) {
+            toast("対応形式一覧を開けませんでした");
+            return;
         }
-        help.append("■ その他\n16進数と文字列で表示します。\n\n画像・動画・音声は端末の対応状況によります。128 MiBまでのTS・MPG・MPEGは端末内で変換します。変換に時間がかかる場合があります。Word・Excel・PowerPoint・ODTは端末内でページに変換します。書式や図表が原本と異なる場合があります。マクロは実行しません。ODTはメニューから本文のみの表示にも切り替えられます。ODS・ODP・EPUBは本文やセルの簡易表示です。Typstは単一のUTF-8ファイルをコンパイルし、右上からソースも確認できます。図面はドラッグで移動、3Dはドラッグで回転できます。2本指で拡大・移動します。図面・3D・Officeは32 MiB、Typstは2 MiBまでです。最新のAndroid System WebViewをご利用ください。外部参照や一部の図形・材質は省略されます。暗号化ファイルには対応していません。大きなファイルは一部のみ表示する場合があります。\n\n履歴には再度開く許可を得られたファイルを最大12件保存します。");
-        explain("対応形式と使い方", help.toString());
+        LinearLayout content = column();
+        pad(content, 22, 10);
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setHint("拡張子・ファイル名・種類で検索");
+        search.setTextSize(15);
+        content.addView(search, F, W);
+        ScrollView scroll = new ScrollView(this);
+        TextView results = label("", 15, INK, false);
+        results.setLineSpacing(dp(4), 1);
+        pad(results, 2, 10);
+        scroll.addView(results, F, W);
+        content.addView(scroll, new LinearLayout.LayoutParams(F, W, 1));
+        String help = "all-file-viewer  v1.4.0\\n\\n「ファイルを選ぶ」または他のアプリの「開く」「共有」から読み込めます。右上のメニューでテキスト・16進数表示にも切り替えられます。再度開く許可のあるファイルは履歴に最大12件保存します。\\n\\n最新の Android System WebView をご利用ください。専用表示は32 MiBまでで、展開後のサイズによっては表示を制限します。TS・MPG・MPEG の動画は128 MiBまで端末内で変換します。ODT は本文の簡易表示にも切り替えられます。\\n\\n";
+        results.setText(help + guide.search(""));
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void afterTextChanged(android.text.Editable s) {
+                String query = s.toString().trim();
+                results.setText((query.isEmpty() ? help : "") + guide.search(query));
+                scroll.scrollTo(0, 0);
+            }
+        });
+        new AlertDialog.Builder(this).setTitle("対応形式と使い方").setView(content)
+                .setPositiveButton("閉じる", null).show();
     }
 }

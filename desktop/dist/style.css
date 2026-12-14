@@ -118,3 +118,8 @@ pre.code{padding:14px;font-size:14px}
 }
 @media(max-width:355px){.art{width:44%}.invitation{padding:2px 0}#hero{min-height:154px}}
 @media(max-height:490px){body.viewing .head{height:45px}#viewer nav,#actions{padding-top:1px;padding-bottom:1px}}
+#formatSearch{width:100%;padding:11px 14px;border:1px solid #9cb6b9;border-radius:10px;font:inherit;color:inherit}
+#formatSearch:focus{outline:2px solid var(--teal);outline-offset:1px}
+#formatCount{font-size:14px;color:var(--teal);margin:12px 0}
+#catalog section div{color:#12685d;font-family:monospace;line-height:1.65;margin:3px 0 6px}
+#catalog section small{font-size:14px;color:#425e69}

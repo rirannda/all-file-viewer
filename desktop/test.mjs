@@ -106,3 +106,16 @@ test('ICO extracts the largest embedded PNG and ignores out-of-range entries',as
   ico[4]=1
   assert.equal(iconPNG(ico),null)
 })
+
+import {searchFormats} from './helpers.js'
+test('format help recognizes a filename, extension, topic or application',()=>{
+  for(const [query,ext] of [['見積書.XLSX','xlsx'],['.heic','heic'],['ai','ai'],[' images.01.TS ','ts']]){
+    const found=searchFormats(formats,query)
+    assert.equal(found.length,1)
+    assert.deepEqual(found[0].list,[ext])
+    assert.ok(found[0].guide)
+  }
+  for(const [query,ext] of [['図面','dwg'],['Illustrator','ai'],['Photoshop','psd'],['Excel','xlsx']])
+    assert.ok(searchFormats(formats,query).some(f=>f.list.includes(ext)))
+  assert.equal(searchFormats(formats,'never.exists123').length,0)
+})

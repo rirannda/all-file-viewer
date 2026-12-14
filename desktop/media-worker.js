@@ -2,6 +2,14 @@ import {Input,BlobSource,MPEG_TS,Conversion,Output,Mp4OutputFormat,StreamTarget}
 import {wbmp,dng,raster} from './bitmap.js'
 import {ringtone} from './ringtone.js'
 
+async function avif(bytes){
+  const {default:create}=await import('./avif_dec.js')
+  const decoder=await create()
+  const image=decoder.decode(bytes,8)
+  if(!image||image.width*image.height>24000000)throw Error('AVIF size')
+  return image
+}
+
 async function heif(bytes){
   const {default:create}=await import('./heif.mjs')
   const lib=await create()
@@ -75,9 +83,9 @@ async function convert(file,ext,webm){
 self.onmessage=async({data:{file,ext,force,webm}})=>{
   try{
     let result,remuxed=false
-    if(['heic','heif','wbmp','dng'].includes(ext)){
+    if(['heic','heif','wbmp','dng','avif'].includes(ext)){
       const bytes=new Uint8Array(await file.arrayBuffer())
-      result=ext==='wbmp'?wbmp(bytes):ext==='dng'?dng(bytes):await heif(bytes)
+      result=ext==='wbmp'?wbmp(bytes):ext==='dng'?dng(bytes):ext==='avif'?await avif(bytes):await heif(bytes)
     }else if(ext==='rtttl'||ext==='imy'){
       if(file.size>65536)throw Error('limit')
       result=ringtone(ext,await file.text())

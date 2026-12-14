@@ -60,3 +60,16 @@ export function decode(bytes,charset='auto'){
   }
   return new TextDecoder(charset).decode(bytes)
 }
+
+export function searchFormats(formats,input){
+  const text=input.trim().toLowerCase()
+  const key=extension(text)||text
+  const groups=Object.values(formats).filter(f=>f.list.length)
+  const exact=groups.find(f=>f.list.includes(key))
+  if(exact)return [{...exact,list:[key]}]
+  return groups.flatMap(f=>{
+    if(!text||(f.label+' '+f.guide).toLowerCase().includes(text))return [f]
+    const list=f.list.filter(ext=>ext.includes(key))
+    return list.length?[{...f,list}]:[]
+  })
+}

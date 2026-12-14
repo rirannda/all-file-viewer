@@ -1,6 +1,6 @@
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
-import {MiB,extension,size,detect,csv,hex,decode} from './helpers.js'
+import {MiB,extension,size,searchFormats,detect,csv,hex,decode} from './helpers.js'
 import {renderPages,showFrame,showImage,showMedia,openArchive,showDatabase} from './renderers.js'
 
 const $=id=>document.getElementById(id)
@@ -69,12 +69,20 @@ function select(entries,selected,run,target=el('select')) {
 }
 const catalog=fetch('formats.json').then(r=>r.json()).then(data=>{
   formats=data
-  for(const {label,list} of Object.values(data)){
-    if(!list.length)continue
-    const s=el('section')
-    s.append(el('b','',label),el('div','',list.join(' ・ ')))
-    $('catalog').append(s)
+  const search=$('formatSearch')
+  function update(){
+    const found=searchFormats(formats,search.value)
+    const count=found.reduce((n,f)=>n+f.list.length,0)
+    $('usage').hidden=!!search.value.trim()
+    $('formatCount').textContent=count?count+' 拡張子':'該当する形式はありません。テキストや16進数で確認できます。'
+    $('catalog').replaceChildren(...found.map(({label,list,guide})=>{
+      const s=el('section')
+      s.append(el('b','',label),el('div','',list.join(' ・ ')),el('small','',guide))
+      return s
+    }))
   }
+  search.oninput=update
+  update()
 })
 function clean(){
   session?.abort()
